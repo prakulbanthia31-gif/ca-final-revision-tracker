@@ -1,0 +1,1600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CA Final Revision Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<!-- Firebase SDKs -->
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<style>
+  :root {
+    --bg-page:#f7f4ef; --bg-card:#ffffff; --bg-card2:#faf8f5;
+    --bg-input:#faf8f5; --bg-btn:#f5f5f4; --bg-header:#ffffff;
+    --border-main:#ede9e3; --border-btn:#e7e5e4; --border-dashed:#d4cdc5;
+    --text-primary:#1c1917; --text-secondary:#57534e;
+    --text-muted:#a09890; --text-subtle:#78716c;
+    --shadow-card:rgba(0,0,0,0.04); --placeholder:#b5aca0;
+    --cta-bg:#1c1917; --cta-text:#fff; --cta-loading:#d6d3d1;
+    --prog-track:#ede9e3;
+  }
+  [data-theme="dark"] {
+    --bg-page:#0f0e0d; --bg-card:#1c1917; --bg-card2:#221f1c;
+    --bg-input:#262220; --bg-btn:#292524; --bg-header:#181614;
+    --border-main:#2d2a27; --border-btn:#3d3a37; --border-dashed:#3d3a37;
+    --text-primary:#fafaf9; --text-secondary:#c4bdb7;
+    --text-muted:#78716c; --text-subtle:#57534e;
+    --shadow-card:rgba(0,0,0,0.3); --placeholder:#57534e;
+    --cta-bg:#fafaf9; --cta-text:#1c1917; --cta-loading:#3d3a37;
+    --prog-track:#2d2a27;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg-page);font-family:'DM Sans',sans-serif;color:var(--text-primary);-webkit-font-smoothing:antialiased;transition:background 0.25s ease,color 0.25s ease;}
+  ::-webkit-scrollbar{width:5px;height:5px}
+  ::-webkit-scrollbar-track{background:var(--border-main)}
+  ::-webkit-scrollbar-thumb{background:var(--text-muted);border-radius:10px}
+  textarea,input,button,select{font-family:'DM Sans',sans-serif}
+  input::placeholder,textarea::placeholder{color:var(--placeholder)}
+  select{-webkit-appearance:none;appearance:none}
+
+  @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes scaleIn{from{opacity:0;transform:scale(0.96)}to{opacity:1;transform:scale(1)}}
+  @keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+  @keyframes tutSlideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes tutPop{from{opacity:0;transform:scale(0.88)}to{opacity:1;transform:scale(1)}}
+
+  .fade-up{animation:fadeUp 0.35s ease both}
+  .fade-up:nth-child(1){animation-delay:0.04s}.fade-up:nth-child(2){animation-delay:0.09s}
+  .fade-up:nth-child(3){animation-delay:0.14s}.fade-up:nth-child(4){animation-delay:0.19s}
+  .fade-up:nth-child(5){animation-delay:0.24s}.fade-up:nth-child(6){animation-delay:0.29s}
+
+  .auth-input{width:100%;background:var(--bg-input);border:1.5px solid var(--border-btn);border-radius:11px;padding:11px 14px;font-size:0.88rem;outline:none;color:var(--text-primary);transition:border-color 0.18s,box-shadow 0.18s;}
+  .auth-input:focus{border-color:#b45309;box-shadow:0 0 0 3px rgba(180,83,9,0.10)}
+
+  .subj-card{background:var(--bg-card);border-radius:16px;padding:16px;cursor:pointer;border:1.5px solid var(--border-main);box-shadow:0 1px 3px var(--shadow-card),0 4px 14px var(--shadow-card);transition:transform 0.2s ease,box-shadow 0.2s ease,background 0.25s,border-color 0.25s;}
+  .subj-card:hover{transform:translateY(-2px);box-shadow:0 4px 8px rgba(0,0,0,0.08),0 16px 36px rgba(0,0,0,0.1)}
+
+  .chapter-row{background:var(--bg-card);border-radius:12px;padding:11px 14px;margin-bottom:8px;border:1.5px solid var(--border-main);border-left-width:3px;box-shadow:0 1px 3px var(--shadow-card);display:flex;gap:10px;align-items:flex-start;transition:box-shadow 0.15s,background 0.25s,border-color 0.25s;}
+  .chapter-row:hover{box-shadow:0 2px 10px rgba(0,0,0,0.09)}
+
+  .modal-bg{position:fixed;inset:0;background:rgba(15,14,13,0.6);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50;animation:scaleIn 0.18s ease;}
+
+  .tab-btn{flex:1;padding:9px;font-size:0.8rem;font-weight:600;border:none;cursor:pointer;transition:all 0.2s ease;}
+  .tab-btn.active{background:var(--cta-bg);color:var(--cta-text)}
+  .tab-btn.inactive{background:var(--bg-btn);color:var(--text-subtle)}
+
+  .spinner{width:18px;height:18px;border:2.5px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin 0.7s linear infinite;display:inline-block;}
+  .spinner-amber{border:2.5px solid rgba(180,83,9,0.2);border-top-color:#b45309;}
+
+  .dm-toggle{display:flex;align-items:center;gap:5px;border-radius:20px;padding:4px 11px;font-size:0.72rem;font-weight:600;cursor:pointer;border:1.5px solid var(--border-btn);background:var(--bg-btn);color:var(--text-secondary);transition:all 0.2s ease;white-space:nowrap;}
+  .dm-toggle:hover{border-color:var(--text-muted)}
+
+  .tut-overlay{position:fixed;inset:0;z-index:9999;background:rgba(10,9,8,0.72);backdrop-filter:blur(8px);display:flex;align-items:flex-end;justify-content:center;}
+  .tut-card{background:var(--bg-card);border:1.5px solid var(--border-main);border-radius:24px 24px 0 0;padding:28px 24px 32px;width:100%;max-width:480px;box-shadow:0 -12px 48px rgba(0,0,0,0.28);animation:tutSlideUp 0.32s cubic-bezier(.22,1,.36,1) both;position:relative;overflow:hidden;}
+  .tut-icon-wrap{width:64px;height:64px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:2rem;margin:0 auto 16px;animation:tutPop 0.28s cubic-bezier(.22,1,.36,1) 0.08s both;}
+  .tut-step-dots{display:flex;gap:6px;justify-content:center;margin-bottom:20px;}
+  .tut-dot{width:6px;height:6px;border-radius:50%;background:var(--border-main);transition:all 0.2s ease;}
+  .tut-dot.active{width:18px;border-radius:3px;background:#b45309;}
+  .tut-help-btn{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--border-btn);background:var(--bg-btn);color:var(--text-secondary);font-size:0.75rem;font-weight:700;cursor:pointer;transition:all 0.18s ease;flex-shrink:0;}
+  .tut-help-btn:hover{border-color:#b45309;color:#b45309}
+
+  /* calendar styles */
+  .cal-cell{border-radius:8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:all 0.15s;position:relative;}
+  .cal-cell:hover{filter:brightness(0.92)}
+  .todo-task-row{border-radius:10px;padding:9px 11px;display:flex;align-items:flex-start;gap:8px;transition:all 0.2s;}
+
+  /* firebase config banner */
+  .fb-banner{background:linear-gradient(135deg,#fffbeb,#fef3c7);border:1.5px solid #fde68a;border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:0.72rem;color:#78350f;line-height:1.5;}
+  [data-theme="dark"] .fb-banner{background:linear-gradient(135deg,rgba(180,83,9,0.18),rgba(212,168,83,0.1));border-color:rgba(212,168,83,0.3);color:#fde68a;}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+
+// ╔══════════════════════════════════════════════════════════╗
+// ║   🔥  FIREBASE CONFIG  —  Replace with YOUR project       ║
+// ║   console.firebase.google.com → Project Settings →       ║
+// ║   Your apps → Add Web App → Copy config object           ║
+// ╚══════════════════════════════════════════════════════════╝
+const FIREBASE_CONFIG = <script type="module">
+  // Import the functions you need from the SDKs you need
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
+  import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-analytics.js";
+  // TODO: Add SDKs for Firebase products that you want to use
+  // https://firebase.google.com/docs/web/setup#available-libraries
+
+  // Your web app's Firebase configuration
+  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+  
+  };
+
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+  const analytics = getAnalytics(app);
+</script>
+// ════════════════════════════════════════════════════════════
+
+// ── Firebase Init ──────────────────────────────────────────
+let fbDb = null, fbAuth = null;
+const FB = (() => {
+  try {
+    if (FIREBASE_CONFIG.apiKey === "REPLACE_ME") return false;
+    firebase.initializeApp(FIREBASE_CONFIG);
+    fbDb   = firebase.firestore();
+    fbAuth = firebase.auth();
+    try { fbDb.enablePersistence({ synchronizeTabs: true }); } catch(e) {}
+    return true;
+  } catch(e) { console.warn("Firebase init failed:", e); return false; }
+})();
+
+const toEmail = u => `${u}@cafinal.tracker`;
+
+// ── Auth Layer (Firebase or localStorage fallback) ──────────
+async function hashPwd(pw) {
+  const enc = new TextEncoder();
+  const buf = await crypto.subtle.digest('SHA-256', enc.encode(pw + "cafinal_salt_v2"));
+  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+
+async function authRegister(username, name, password) {
+  if (FB) {
+    const snap = await fbDb.collection("usernames").doc(username).get();
+    if (snap.exists) throw new Error("USERNAME_TAKEN");
+    const cred = await fbAuth.createUserWithEmailAndPassword(toEmail(username), password);
+    await cred.user.updateProfile({ displayName: name });
+    const uid = cred.user.uid;
+    await fbDb.collection("usernames").doc(username).set({ uid });
+    await fbDb.collection("users").doc(uid).set({ name, username, createdAt: Date.now() });
+    return { uid, username, name };
+  } else {
+    if (localStorage.getItem(`ca_user:${username}`)) throw new Error("USERNAME_TAKEN");
+    const hash = await hashPwd(password);
+    localStorage.setItem(`ca_user:${username}`, JSON.stringify({ name, username, passwordHash: hash }));
+    return { uid: `local_${username}`, username, name };
+  }
+}
+
+async function authLogin(username, password) {
+  if (FB) {
+    const cred = await fbAuth.signInWithEmailAndPassword(toEmail(username), password);
+    const doc   = await fbDb.collection("users").doc(cred.user.uid).get();
+    const d     = doc.data() || {};
+    return { uid: cred.user.uid, username: d.username || username, name: d.name || cred.user.displayName || username };
+  } else {
+    const raw = localStorage.getItem(`ca_user:${username}`);
+    if (!raw) throw new Error("USER_NOT_FOUND");
+    const u = JSON.parse(raw);
+    const hash = await hashPwd(password);
+    if (hash !== u.passwordHash) throw new Error("WRONG_PASSWORD");
+    return { uid: `local_${username}`, username, name: u.name };
+  }
+}
+
+function authLogout() {
+  if (FB) return fbAuth.signOut();
+  sessionClear(); return Promise.resolve();
+}
+
+function onAuthChange(cb) {
+  if (FB) {
+    return fbAuth.onAuthStateChanged(async fbUser => {
+      if (!fbUser) { cb(null); return; }
+      try {
+        const doc = await fbDb.collection("users").doc(fbUser.uid).get();
+        const d   = doc.data();
+        if (d) cb({ uid: fbUser.uid, username: d.username, name: d.name });
+        else {
+          const u = fbUser.email.replace("@cafinal.tracker","");
+          cb({ uid: fbUser.uid, username: u, name: fbUser.displayName || u });
+        }
+      } catch(e) { cb(null); }
+    });
+  } else {
+    const sess = sessionGet();
+    cb(sess || null);
+    return () => {};
+  }
+}
+
+// ── Tracker Data (Firestore or localStorage) ───────────────
+function listenTracker(uid, cb) {
+  if (FB) {
+    return fbDb.collection("trackers").doc(uid).onSnapshot(snap => {
+      cb(snap.exists ? snap.data() : null);
+    }, () => cb(null));
+  } else {
+    try { cb(JSON.parse(localStorage.getItem(`ca_tracker:${uid}`))); } catch(e) { cb(null); }
+    return () => {};
+  }
+}
+
+async function saveTracker(uid, data) {
+  if (FB) {
+    await fbDb.collection("trackers").doc(uid).set(data);
+  } else {
+    try { localStorage.setItem(`ca_tracker:${uid}`, JSON.stringify(data)); } catch(e) {}
+  }
+}
+
+// ── To-Do + Efficiency Data ────────────────────────────────
+async function loadDayTodos(uid, dateStr) {
+  if (FB) {
+    const snap = await fbDb.collection("todos").doc(uid).collection("days").doc(dateStr).get();
+    return snap.exists ? snap.data() : { targetHours: 0, tasks: [] };
+  } else {
+    try { return JSON.parse(localStorage.getItem(`ca_todo:${uid}:${dateStr}`)) || { targetHours: 0, tasks: [] }; }
+    catch(e) { return { targetHours: 0, tasks: [] }; }
+  }
+}
+
+async function saveDayTodos(uid, dateStr, data) {
+  if (FB) {
+    await fbDb.collection("todos").doc(uid).collection("days").doc(dateStr).set(data);
+    const eff = calcEfficiency(data);
+    if (eff !== null) {
+      await fbDb.collection("efficiency").doc(uid).set({ [dateStr]: eff }, { merge: true });
+    }
+  } else {
+    try { localStorage.setItem(`ca_todo:${uid}:${dateStr}`, JSON.stringify(data)); } catch(e) {}
+    const eff = calcEfficiency(data);
+    if (eff !== null) {
+      try {
+        const m = JSON.parse(localStorage.getItem(`ca_eff:${uid}`) || "{}");
+        m[dateStr] = eff;
+        localStorage.setItem(`ca_eff:${uid}`, JSON.stringify(m));
+      } catch(e) {}
+    }
+  }
+}
+
+async function loadEfficiencyMap(uid) {
+  if (FB) {
+    const snap = await fbDb.collection("efficiency").doc(uid).get();
+    return snap.exists ? snap.data() : {};
+  } else {
+    try { return JSON.parse(localStorage.getItem(`ca_eff:${uid}`) || "{}"); } catch(e) { return {}; }
+  }
+}
+
+// ── Efficiency Helpers ─────────────────────────────────────
+function calcEfficiency(dayData) {
+  if (!dayData || !(dayData.targetHours > 0)) return null;
+  const done = (dayData.tasks || []).filter(t => t.done).reduce((s, t) => s + (parseFloat(t.hours) || 0), 0);
+  return Math.round(Math.min((done / dayData.targetHours) * 100, 150));
+}
+
+function effColor(score, dm) {
+  if (score === null || score === undefined) return dm ? "rgba(255,255,255,0.07)" : "#e7e5e4";
+  if (score === 0)   return dm ? "rgba(239,68,68,0.22)"   : "#fee2e2";
+  if (score < 25)    return dm ? "rgba(251,146,60,0.28)"  : "#fed7aa";
+  if (score < 50)    return dm ? "rgba(251,191,36,0.30)"  : "#fef08a";
+  if (score < 75)    return dm ? "rgba(74,222,128,0.28)"  : "#bbf7d0";
+  if (score < 100)   return dm ? "rgba(34,197,94,0.40)"   : "#86efac";
+  return dm ? "rgba(212,168,83,0.55)" : "#fde68a"; // gold 100%+
+}
+
+function effLabel(score) {
+  if (score === null) return null;
+  if (score >= 100) return { emoji:"🏆", text:"Goal Crushed!", color:"#b45309" };
+  if (score >= 75)  return { emoji:"🎯", text:"Great Day",    color:"#047857" };
+  if (score >= 50)  return { emoji:"💪", text:"Good Progress",color:"#b45309" };
+  if (score >= 25)  return { emoji:"⚡", text:"Getting There",color:"#92400e" };
+  return { emoji:"📌", text:"Low Output",color:"#b91c1c" };
+}
+
+// ── Session (localStorage only) ───────────────────────────
+function sessionGet()  { try { return JSON.parse(localStorage.getItem('cafinal_sess')); } catch(e) { return null; } }
+function sessionSet(d) { try { localStorage.setItem('cafinal_sess', JSON.stringify(d)); } catch(e) {} }
+function sessionClear(){ try { localStorage.removeItem('cafinal_sess'); } catch(e) {} }
+
+// ─────────────────────────────────────────────────────────
+// CONSTANTS
+// ─────────────────────────────────────────────────────────
+const EXAM_OPTIONS = [
+  { label:"Nov 2026", date:"2026-11-01", display:"1 November 2026" },
+  { label:"May 2027", date:"2027-05-01", display:"1 May 2027" },
+  { label:"Nov 2027", date:"2027-11-01", display:"1 November 2027" },
+  { label:"May 2028", date:"2028-05-01", display:"1 May 2028" },
+  { label:"Nov 2028", date:"2028-11-01", display:"1 November 2028" },
+];
+function getDaysTo(d) { return Math.max(0,Math.ceil((new Date(d)-new Date())/86400000)); }
+const uid = () => Math.random().toString(36).slice(2,10);
+const todayStr = () => new Date().toISOString().slice(0,10);
+const MONTH_NAMES = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const DAY_ABBR   = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+
+function fmtDate(dateStr) {
+  const [y,m,d] = dateStr.split("-");
+  return `${parseInt(d)} ${MONTH_NAMES[parseInt(m)-1]} ${y}`;
+}
+
+const SUBJECT_DEFS = [
+  { id:"fr",  name:"Financial Reporting",                          short:"FR",   color:"#2563EB", light:"#eff6ff", text:"#1d4ed8",
+    sets:[
+      { id:"m1", name:"Module 1", timeWindow:"Ch 1–4", chapters:["Ch 1 | Introduction to Indian Accounting Standards","Ch 2 | Conceptual Framework for Financial Reporting under Ind AS","Ch 3 Unit 1 | Ind AS 1 – Presentation of Financial Statements","Ch 3 Unit 2 | Ind AS 34 – Interim Financial Reporting","Ch 3 Unit 3 | Ind AS 7 – Statement of Cash Flows","Ch 4 Unit 1 | Ind AS 8 – Accounting Policies, Changes in Accounting Estimates and Errors","Ch 4 Unit 2 | Ind AS 10 – Events after the Reporting Period","Ch 4 Unit 3 | Ind AS 113 – Fair Value Measurement","Annexure | Division II of Schedule III to the Companies Act, 2013"]},
+      { id:"m2", name:"Module 2", timeWindow:"Ch 5", chapters:["Ch 5 Unit 1 | Ind AS 2 – Inventories","Ch 5 Unit 2 | Ind AS 16 – Property, Plant and Equipment","Ch 5 Unit 3 | Ind AS 23 – Borrowing Costs","Ch 5 Unit 4 | Ind AS 36 – Impairment of Assets","Ch 5 Unit 5 | Ind AS 38 – Intangible Assets","Ch 5 Unit 6 | Ind AS 40 – Investment Property","Ch 5 Unit 7 | Ind AS 105 – Non-current Assets Held for Sale and Discontinued Operations","Ch 5 Unit 8 | Ind AS 116 – Leases"]},
+      { id:"m3", name:"Module 3", timeWindow:"Ch 6–8", chapters:["Ch 6 Unit 1 | Ind AS 19 – Employee Benefits","Ch 6 Unit 2 | Ind AS 37 – Provisions, Contingent Liabilities and Contingent Assets","Ch 7 Unit 1 | Ind AS 12 – Income Taxes","Ch 7 Unit 2 | Ind AS 21 – The Effects of Changes in Foreign Exchange Rates","Ch 8 Unit 1 | Ind AS 24 – Related Party Disclosures","Ch 8 Unit 2 | Ind AS 33 – Earnings per Share","Ch 8 Unit 3 | Ind AS 108 – Operating Segments"]},
+      { id:"m4", name:"Module 4", timeWindow:"Ch 9–11", chapters:["Ch 9 | Ind AS 115 – Revenue from Contracts with Customers","Ch 10 Unit 1 | Ind AS 41 – Agriculture","Ch 10 Unit 2 | Ind AS 20 – Accounting for Government Grants","Ch 10 Unit 3 | Ind AS 102 – Share Based Payment","Ch 11 Unit 1 | Financial Instruments: Scope and Definitions","Ch 11 Unit 2 | Classification and Measurement of Financial Assets","Ch 11 Unit 3 | Financial Instruments: Equity and Financial Liabilities","Ch 11 Unit 4 | Derivatives and Embedded Derivatives","Ch 11 Unit 5 | Recognition and Derecognition of Financial Instruments","Ch 11 Unit 6 | Hedge Accounting","Ch 11 Unit 7 | Disclosures"]},
+      { id:"m5", name:"Module 5", timeWindow:"Ch 12–17", chapters:["Ch 12 | Ind AS 103 – Business Combinations","Ch 13 Unit 1 | Introduction to Consolidated Financial Statements","Ch 13 Unit 2 | Important Definitions","Ch 13 Unit 3 | Consolidated Financial Statements","Ch 13 Unit 4 | Ind AS 110 – Consolidation Procedure for Subsidiaries","Ch 13 Unit 5 | Ind AS 111 – Joint Arrangements","Ch 13 Unit 6 | Ind AS 28 – Investment in Associates & Joint Ventures","Ch 13 Unit 7 | Ind AS 27 – Separate Financial Statements","Ch 13 Unit 8 | Disclosures","Ch 14 | Ind AS 101 – First-time Adoption of Ind AS","Ch 15 | Analysis of Financial Statements","Ch 16 | Professional and Ethical Duty of a Chartered Accountant","Ch 17 | Accounting and Technology"]},
+    ]},
+  { id:"afm", name:"Advanced Financial Management",               short:"AFM",  color:"#7C3AED", light:"#f5f3ff", text:"#6d28d9",
+    chapters:["Ch 1 | Financial Policy and Corporate Strategy","Ch 2 | Risk Management","Ch 3 | Advanced Capital Budgeting Decisions","Ch 4 | Security Analysis","Ch 5 | Security Valuation","Ch 6 | Portfolio Management","Ch 7 | Securitization","Ch 8 | Mutual Funds","Ch 9 | Derivatives Analysis and Valuation","Ch 10 | Foreign Exchange Exposure and Risk Management","Ch 11 | International Financial Management","Ch 12 | Interest Rate Risk Management","Ch 13 | Business Valuation","Ch 14 | Mergers, Acquisitions and Corporate Restructuring","Ch 15 | Startup Finance"]},
+  { id:"aaa", name:"Advanced Auditing & Professional Ethics",     short:"AAA",  color:"#059669", light:"#ecfdf5", text:"#047857",
+    sets:[
+      { id:"m1", name:"Module 1", timeWindow:"Ch 1–7", chapters:["Ch 1 | Quality Control – SQC 1 & SA 220","Ch 2 | General Auditing Principles & Auditors Responsibilities","Ch 3 | Audit Planning, Strategy & Execution","Ch 4 | Materiality, Risk Assessment & Internal Control","Ch 5 | Audit Evidence","Ch 6 | Completion & Review","Ch 7 | Reporting"]},
+      { id:"m2", name:"Module 2", timeWindow:"Ch 8–14", chapters:["Ch 8 | Specialised Areas","Ch 9 | Related Services","Ch 10 | Review of Financial Information","Ch 11 | Prospective Financial Information & Other Assurance Services","Ch 12 | Digital Auditing & Assurance","Ch 13 | Group Audits","Ch 14 | Special Features of Audit of Banks & NBFCs"]},
+      { id:"m3", name:"Module 3", timeWindow:"Ch 15–19", chapters:["Ch 15 | Overview of Audit of Public Sector Undertakings","Ch 16 | Internal Audit","Ch 17 | Due Diligence, Investigation & Forensic Accounting","Ch 18 | Emerging Areas – SDG & ESG Assurance","Ch 19 | Professional Ethics & Liabilities of Auditors"]},
+    ]},
+  { id:"dt",  name:"Direct Tax Laws & International Taxation",    short:"DT",   color:"#B45309", light:"#fffbeb", text:"#92400e",
+    sets:[
+      { id:"m1", name:"Module 1", timeWindow:"Ch 1–8",  chapters:["Ch 1 | Basic Concepts","Ch 2 | Incomes which do not form part of Total Income","Ch 3 | Profits and Gains of Business or Profession","Ch 4 | Capital Gains","Ch 5 | Income from Other Sources","Ch 6 | Income of Other Persons included in Assessee's Total Income","Ch 7 | Aggregation of Income, Set-off or Carry Forward of Losses","Ch 8 | Deductions from Gross Total Income"]},
+      { id:"m2", name:"Module 2", timeWindow:"Ch 9–12", chapters:["Ch 9 | Assessment of Various Entities","Ch 10 | Assessment of Trusts and Institutions, Political Parties","Ch 11 | Tax Planning, Tax Avoidance & Tax Evasion","Ch 12 | Taxation of Digital Transactions"]},
+      { id:"m3", name:"Module 3", timeWindow:"Ch 13–20",chapters:["Ch 13 | Deduction, Collection and Recovery of Tax","Ch 14 | Income-tax Authorities","Ch 15 | Assessment Procedure","Ch 16 | Appeals and Revision","Ch 17 | Dispute Resolution","Ch 18 | Miscellaneous Provisions","Ch 19 | Provisions to Counteract Unethical Tax Practices","Ch 20 | Tax Audit and Ethical Compliances"]},
+      { id:"m4", name:"Module 4", timeWindow:"Ch 21–28",chapters:["Ch 21 | Non-resident Taxation","Ch 22 | Double Taxation Relief","Ch 23 | Advance Rulings","Ch 24 | Transfer Pricing","Ch 25 | Fundamentals of BEPS","Ch 26 | Application and Interpretation of Tax Treaties","Ch 27 | Overview of Model Tax Conventions","Ch 28 | Latest Developments in International Taxation"]},
+    ]},
+  { id:"idt", name:"Indirect Tax Laws",                           short:"IDT",  color:"#DC2626", light:"#fef2f2", text:"#b91c1c",
+    sets:[
+      { id:"m1", name:"Module 1 – GST",          timeWindow:"Ch 1–6",  chapters:["Ch 1 | Supply under GST","Ch 2 | Charge of GST","Ch 3 | Place of Supply","Ch 4 | Exemptions from GST","Ch 5 | Time of Supply","Ch 6 | Value of Supply"]},
+      { id:"m2", name:"Module 2 – GST",          timeWindow:"Ch 7–13", chapters:["Ch 7 | Input Tax Credit","Ch 8 | Registration","Ch 9 | Tax Invoice, Credit and Debit Notes","Ch 10 | Accounts and Records; E-way Bill","Ch 11 | Payment of Tax","Ch 12 | Electronic Commerce Transactions","Ch 13 | Returns"]},
+      { id:"m3", name:"Module 3 – GST",          timeWindow:"Ch 14–24",chapters:["Ch 14 | Import and Export under GST","Ch 15 | Refunds","Ch 16 | Job Work","Ch 17 | Assessment and Audit","Ch 18 | Inspection, Search, Seizure and Arrest","Ch 19 | Demands and Recovery","Ch 20 | Liability to Pay Tax in Certain Cases","Ch 21 | Offences and Penalties","Ch 22 | Appeals and Revision","Ch 23 | Advance Ruling","Ch 24 | Miscellaneous Provisions"]},
+      { id:"m4", name:"Module 4 – Customs & FTP",timeWindow:"Ch 1–8",  chapters:["Ch 1 | Levy of and Exemptions from Customs Duty","Ch 2 | Types of Duty","Ch 3 | Classification of Imported and Export Goods","Ch 4 | Valuation under the Customs Act, 1962","Ch 5 | Importation and Exportation of Goods","Ch 6 | Warehousing","Ch 7 | Refund","Ch 8 | Foreign Trade Policy"]},
+    ]},
+  { id:"spom",name:"SPOM Set-A & Set-B",                          short:"SPOM", color:"#0891B2", light:"#ecfeff", text:"#0e7490",
+    sets:[
+      { id:"co_law",  name:"Set A – Company Law",                  timeWindow:"Ch 1–10",chapters:["Ch 1 | Appointment and Qualifications of Directors","Ch 2 | Appointment and Remuneration of Managerial Personnel","Ch 3 | Meetings of Board and its Powers","Ch 4 | Inspection, Inquiry and Investigation","Ch 5 | Compromises, Arrangements and Amalgamations","Ch 6 | Prevention of Oppression and Mismanagement","Ch 7 | Winding Up","Ch 8 | Miscellaneous Provisions","Ch 9 | Adjudication, Special Courts, NCLT","Ch 10 | e-Filing"]},
+      { id:"sec_laws",name:"Set A – Securities Laws",              timeWindow:"Ch 1",   chapters:["Ch 1 | SEBI Act 1992 – LODR, ICDR, Takeover & PIT Regulations"]},
+      { id:"eco_laws",name:"Set A – Economic Laws",                timeWindow:"Ch 1–3", chapters:["Ch 1 | The Foreign Exchange Management Act, 1999","Ch 2 | The Foreign Contribution Regulation Act, 2010","Ch 3 | The Insolvency and Bankruptcy Code, 2016"]},
+      { id:"scpm_a",  name:"Set B – Strategic Cost Management",    timeWindow:"Ch 1–7", chapters:["Ch 1 | Introduction to Strategic Cost Management","Ch 2 | Modern Business Environment","Ch 3 | Lean System and Innovation","Ch 4 | Specialist Cost Management Techniques","Ch 5 | Management of Cost Strategically for Emerging Business Models","Ch 6 | Strategic Revenue Management","Ch 7 | Strategic Profit Management"]},
+      { id:"scpm_b",  name:"Set B – Strategic Performance Mgmt",   timeWindow:"Ch 8–14",chapters:["Ch 8 | An Introduction to Strategic Performance Management","Ch 9 | Strategic Performance Measures in Private Sector","Ch 10 | Strategic Performance Measures in Non-Profit Organisations","Ch 11 | Preparation of Performance Reports","Ch 12 | Divisional Transfer Pricing","Ch 13 | Standard Costing","Ch 14 | Case Study"]},
+    ]},
+];
+
+const STATUS_SEQ = ["pending","inprogress","done"];
+const PRI_SEQ    = ["high","medium","low"];
+const SS = {
+  pending:   {c:"#9ca3af",bg:"#f9fafb",border:"#e5e7eb",l:"○ Pending"},
+  inprogress:{c:"#b45309",bg:"#fffbeb",border:"#fde68a",l:"⟳ In Progress"},
+  done:      {c:"#047857",bg:"#ecfdf5",border:"#a7f3d0",l:"✓ Done"},
+};
+const PS = {
+  high:  {c:"#b91c1c",bg:"#fef2f2",border:"#fecaca",l:"🔴 High"},
+  medium:{c:"#92400e",bg:"#fffbeb",border:"#fde68a",l:"🟡 Med"},
+  low:   {c:"#1d4ed8",bg:"#eff6ff",border:"#bfdbfe",l:"🔵 Low"},
+};
+const RTOGGLE = [
+  {on:"#4f46e5",onBg:"#eef2ff",onBorder:"#c7d2fe"},
+  {on:"#be185d",onBg:"#fdf2f8",onBorder:"#fbcfe8"},
+  {on:"#c2410c",onBg:"#fff7ed",onBorder:"#fed7aa"},
+];
+
+function buildInit() {
+  const chapterOrder={}, chapterNames={};
+  for (const s of SUBJECT_DEFS) {
+    if (s.sets) {
+      for (const set of s.sets) {
+        const k=`${s.id}_${set.id}`;
+        chapterOrder[k]=set.chapters.map(ch=>{ const id=uid(); chapterNames[id]=ch; return id; });
+      }
+    } else {
+      chapterOrder[s.id]=s.chapters.map(ch=>{ const id=uid(); chapterNames[id]=ch; return id; });
+    }
+  }
+  return { topicData:{}, chapterOrder, chapterNames };
+}
+
+// ─────────────────────────────────────────────────────────
+// THEME
+// ─────────────────────────────────────────────────────────
+const ThemeContext = React.createContext({ darkMode:false, toggleDark:()=>{} });
+const getT = (dm) => dm ? {
+  page:"#0f0e0d", card:"#1c1917", card2:"#221f1c", input:"#262220",
+  btn:"#292524",  header:"#181614", border:"#2d2a27", borderBtn:"#3d3a37",
+  borderDashed:"#3d3a37", primary:"#fafaf9", secondary:"#c4bdb7",
+  muted:"#78716c", subtle:"#57534e", cta:"#fafaf9", ctaText:"#1c1917",
+  ctaLoading:"#3d3a37", progTrack:"#2d2a27",
+} : {
+  page:"#f7f4ef", card:"#ffffff", card2:"#faf8f5", input:"#faf8f5",
+  btn:"#f5f5f4",  header:"#ffffff", border:"#ede9e3", borderBtn:"#e7e5e4",
+  borderDashed:"#d4cdc5", primary:"#1c1917", secondary:"#57534e",
+  muted:"#a09890", subtle:"#78716c", cta:"#1c1917", ctaText:"#fff",
+  ctaLoading:"#d6d3d1", progTrack:"#ede9e3",
+};
+
+const {useState,useEffect,useCallback,useRef,useContext,useMemo} = React;
+
+// ─────────────────────────────────────────────────────────
+// SMALL COMPONENTS
+// ─────────────────────────────────────────────────────────
+const ProgBar = ({pct,color,h=5}) => {
+  const {darkMode:dm}=useContext(ThemeContext);
+  return (
+    <div style={{background:dm?"#2d2a27":"#ede9e3",borderRadius:99,height:h,overflow:"hidden"}}>
+      <div style={{height:"100%",width:`${pct}%`,background:color,transition:"width 0.5s cubic-bezier(.4,0,.2,1)",borderRadius:99}}/>
+    </div>
+  );
+};
+
+const Ring = ({pct,color,track="#e7e5e4",size=56}) => {
+  const r=(size-7)/2, c=2*Math.PI*r, d=(pct/100)*c;
+  return(
+    <svg width={size} height={size}>
+      <circle cx={size/2} cy={size/2} r={r} fill="none" stroke={track} strokeWidth={4}/>
+      <circle cx={size/2} cy={size/2} r={r} fill="none" stroke={color} strokeWidth={4}
+        strokeDasharray={`${d} ${c-d}`} strokeLinecap="round"
+        transform={`rotate(-90 ${size/2} ${size/2})`}
+        style={{transition:"stroke-dasharray 0.5s cubic-bezier(.4,0,.2,1)"}}/>
+      <text x={size/2} y={size/2+0.5} textAnchor="middle" dominantBaseline="middle"
+        fill={color} fontSize={size<48?8:10} fontWeight={700}
+        fontFamily="DM Sans,sans-serif">{pct}%</text>
+    </svg>
+  );
+};
+
+const DarkToggle = () => {
+  const {darkMode:dm,toggleDark}=useContext(ThemeContext);
+  return (
+    <button className="dm-toggle" onClick={toggleDark}>
+      <span style={{fontSize:"0.85rem"}}>{dm?"☀️":"🌙"}</span>
+      <span>{dm?"Light":"Dark"}</span>
+    </button>
+  );
+};
+
+// ─────────────────────────────────────────────────────────
+// TUTORIAL OVERLAY
+// ─────────────────────────────────────────────────────────
+const TUTORIAL_STEPS = [
+  { icon:"📚", iconBg:"linear-gradient(135deg,#1c1917,#2d2522)", title:"Welcome to CA Final Tracker!", desc:"This quick guide walks you through all key features. Tap ❓ anytime to revisit it.", tip:null },
+  { icon:"📅", iconBg:"linear-gradient(135deg,#eff6ff,#dbeafe)", title:"Countdown & Exam Date", desc:"The big number on the dashboard is days left until your exam. Tap the date to switch your target attempt (Nov '26, May '27…).", tip:"💡 Set the right exam date so your countdown is accurate!" },
+  { icon:"🔥", iconBg:"linear-gradient(135deg,#fff7ed,#ffedd5)", title:"Study Streak & Efficiency Heatmap", desc:"Every day you mark progress, your streak grows. The heatmap now uses colour intensity to show your daily efficiency score — from red (low) to gold (100%+).", tip:"💡 Green = good day. Gold = you crushed your target!" },
+  { icon:"📅", iconBg:"linear-gradient(135deg,#ecfdf5,#d1fae5)", title:"Calendar & Daily To-Do", desc:"The Calendar tab shows a monthly view. Tap any date to open its to-do panel. Set your daily target hours and add tasks with individual hour estimates.", tip:"💡 Efficiency = hours completed ÷ target hours × 100%" },
+  { icon:"⚡", iconBg:"linear-gradient(135deg,#fffbeb,#fef3c7)", title:"Daily Efficiency Score", desc:"Each day gets an efficiency score based on how many hours you completed vs your target. Set a target first, then log hours per task and tick them off!", tip:"💡 Completing 6 of 8 target hours = 75% efficiency 🎯" },
+  { icon:"✅", iconBg:"linear-gradient(135deg,#ecfdf5,#d1fae5)", title:"Chapter Status", desc:"Inside a subject, tap a chapter's status badge to cycle:\n○ Pending → ⟳ In Progress → ✓ Done\nYour progress ring updates instantly.", tip:"💡 Marking done adds it to your overall ring!" },
+  { icon:"🚦", iconBg:"linear-gradient(135deg,#fef2f2,#fee2e2)", title:"Priority & Revisions", desc:"Each chapter has a priority flag 🔴🟡🔵 and revision toggles R1 / R2 / R3. Tap to rotate priority; tap R1–R3 to mark revisions complete.", tip:"💡 Set 🔴 High on weak areas so they stay top of mind." },
+  { icon:"🌙", iconBg:"linear-gradient(135deg,#1c1917,#292524)", title:"Dark Mode", desc:"Toggle Dark / Light mode using the moon/sun button in the top-right corner. Your preference is saved automatically.", tip:"💡 Dark mode is easier on the eyes during late-night sessions!" },
+  { icon:"🎉", iconBg:"linear-gradient(135deg,#fffbeb,#fef3c7)", title:"You're all set!", desc:"You now know everything you need. Remember — consistency beats perfection. Start today and keep going!", tip:"📌 This tutorial is always available via the ❓ button." },
+];
+
+function TutorialOverlay({ onClose, username }) {
+  const {darkMode:dm}=useContext(ThemeContext);
+  const T=getT(dm);
+  const [step,setStep]=useState(0);
+  const total=TUTORIAL_STEPS.length, s=TUTORIAL_STEPS[step], isLast=step===total-1;
+  const markSeen=()=>{ try{localStorage.setItem(`cafinal_tut:${username}`,"1");}catch(e){} };
+  const next=()=>{ if(isLast){markSeen();onClose();}else setStep(n=>n+1); };
+  const skip=()=>{ markSeen();onClose(); };
+  const lines=s.desc.split("\n");
+  return (
+    <div className="tut-overlay" onClick={e=>{ if(e.target===e.currentTarget){markSeen();onClose();} }}>
+      <div className="tut-card" style={{background:T.card,borderColor:T.border}}>
+        <div style={{position:"absolute",top:-40,right:-40,width:160,height:160,borderRadius:"50%",background:"radial-gradient(circle,rgba(180,83,9,0.07) 0%,transparent 70%)",pointerEvents:"none"}}/>
+        <div className="tut-step-dots">
+          {Array.from({length:total}).map((_,i)=>(
+            <div key={i} className={`tut-dot${i===step?" active":""}`} onClick={()=>setStep(i)} style={{cursor:"pointer"}}/>
+          ))}
+        </div>
+        <div className="tut-icon-wrap" style={{background:s.iconBg}}>{s.icon}</div>
+        <div style={{textAlign:"center",fontSize:"0.6rem",fontWeight:700,color:T.muted,letterSpacing:"0.12em",textTransform:"uppercase",marginBottom:8}}>Step {step+1} of {total}</div>
+        <div style={{fontFamily:"'Playfair Display',serif",fontSize:"1.15rem",fontWeight:700,color:T.primary,textAlign:"center",marginBottom:12,lineHeight:1.3}}>{s.title}</div>
+        <div style={{fontSize:"0.84rem",color:T.secondary,textAlign:"center",lineHeight:1.65,marginBottom:s.tip?12:22}}>
+          {lines.map((l,i)=><span key={i}>{l}{i<lines.length-1&&<><br/><br/></>}</span>)}
+        </div>
+        {s.tip&&<div style={{background:dm?"rgba(180,83,9,0.13)":"#fffbeb",border:`1px solid ${dm?"rgba(212,168,83,0.22)":"#fde68a"}`,borderRadius:10,padding:"9px 13px",marginBottom:22,fontSize:"0.76rem",color:dm?"#fef3c7":"#78350f",lineHeight:1.5,textAlign:"center"}}>{s.tip}</div>}
+        <div style={{display:"flex",gap:8}}>
+          {step>0&&<button onClick={()=>setStep(n=>n-1)} style={{flex:"0 0 auto",background:T.btn,color:T.secondary,border:`1.5px solid ${T.borderBtn}`,borderRadius:12,padding:"11px 16px",cursor:"pointer",fontSize:"0.83rem",fontWeight:500}}>← Back</button>}
+          <button onClick={next} style={{flex:1,background:"linear-gradient(135deg,#b45309,#92400e)",color:"#fff",border:"none",borderRadius:12,padding:"12px",cursor:"pointer",fontWeight:700,fontSize:"0.9rem",boxShadow:"0 4px 14px rgba(180,83,9,0.35)"}}>
+            {isLast?"🚀 Start Tracking!":"Next →"}
+          </button>
+        </div>
+        {!isLast && <button onClick={skip} style={{display:"block",width:"100%",marginTop:12,background:"none",border:"none",color:T.muted,fontSize:"0.72rem",cursor:"pointer",padding:"4px 0"}}>Skip tutorial</button>}
+      </div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────
+// CALENDAR + TODO COMPONENT
+// ─────────────────────────────────────────────────────────
+function CalendarTab({ user, efficiencyMap, streakActiveDays, onEfficiencyUpdate }) {
+  const {darkMode:dm}=useContext(ThemeContext);
+  const T=getT(dm);
+  const [currentMonth,setCurrentMonth]=useState(()=>new Date());
+  const [selectedDate,setSelectedDate]=useState(todayStr());
+  const [dayData,setDayData]=useState({ targetHours:0, tasks:[] });
+  const [loading,setLoading]=useState(false);
+  const [saving,setSaving]=useState(false);
+  const [newTask,setNewTask]=useState({ text:"", hours:"", priority:"medium", subjectId:"" });
+  const today=todayStr();
+  const activeSet=useMemo(()=>new Set(streakActiveDays||[]),[streakActiveDays]);
+
+  useEffect(()=>{
+    setLoading(true);
+    loadDayTodos(user.uid, selectedDate).then(d=>{ setDayData(d||{targetHours:0,tasks:[]}); setLoading(false); });
+  },[selectedDate, user.uid]);
+
+  const saveDay = async (updated) => {
+    setSaving(true);
+    setDayData(updated);
+    await saveDayTodos(user.uid, selectedDate, updated);
+    const eff = calcEfficiency(updated);
+    onEfficiencyUpdate(selectedDate, eff);
+    setSaving(false);
+  };
+
+  const addTask = () => {
+    if (!newTask.text.trim()) return;
+    const task = { id:uid(), text:newTask.text.trim(), hours:parseFloat(newTask.hours)||0, priority:newTask.priority, subjectId:newTask.subjectId, done:false, createdAt:Date.now() };
+    saveDay({ ...dayData, tasks:[...(dayData.tasks||[]), task] });
+    setNewTask({ text:"", hours:"", priority:"medium", subjectId:"" });
+  };
+
+  const toggleTask = id => saveDay({ ...dayData, tasks:dayData.tasks.map(t=>t.id===id?{...t,done:!t.done}:t) });
+  const deleteTask = id => saveDay({ ...dayData, tasks:dayData.tasks.filter(t=>t.id!==id) });
+  const updateTargetHours = val => saveDay({ ...dayData, targetHours:parseFloat(val)||0 });
+
+  const efficiency     = calcEfficiency(dayData);
+  const completedHours = (dayData.tasks||[]).filter(t=>t.done).reduce((s,t)=>s+(parseFloat(t.hours)||0),0);
+  const totalTaskHours = (dayData.tasks||[]).reduce((s,t)=>s+(parseFloat(t.hours)||0),0);
+  const el             = effLabel(efficiency);
+  const isFuture       = d => d > today;
+
+  // Build calendar grid
+  const calDays = useMemo(() => {
+    const y=currentMonth.getFullYear(), m=currentMonth.getMonth();
+    const firstDay=new Date(y,m,1).getDay();
+    const daysInMonth=new Date(y,m+1,0).getDate();
+    const prev=new Date(y,m,0).getDate();
+    const days=[];
+    for(let i=firstDay-1;i>=0;i--) days.push({date:null,day:prev-i,ghost:true});
+    for(let d=1;d<=daysInMonth;d++){
+      const ds=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      days.push({date:ds,day:d});
+    }
+    const rem=42-days.length;
+    for(let d=1;d<=rem;d++) days.push({date:null,day:d,ghost:true});
+    return days;
+  },[currentMonth]);
+
+  const prevMonth=()=>setCurrentMonth(m=>new Date(m.getFullYear(),m.getMonth()-1));
+  const nextMonth=()=>setCurrentMonth(m=>new Date(m.getFullYear(),m.getMonth()+1));
+  const goToday=()=>{ setCurrentMonth(new Date()); setSelectedDate(today); };
+
+  const btnBase = { border:`1.5px solid ${T.borderBtn}`, background:T.btn, color:T.secondary, borderRadius:8, cursor:"pointer", fontSize:"0.72rem", fontWeight:600, padding:"4px 10px", transition:"all 0.15s" };
+
+  return (
+    <div>
+      {/* ── Monthly Calendar ── */}
+      <div style={{background:T.card,borderRadius:16,padding:"14px",marginBottom:14,border:`1.5px solid ${T.border}`,boxShadow:`0 1px 4px ${dm?"rgba(0,0,0,0.2)":"rgba(0,0,0,0.04)"}`}}>
+        {/* Month nav */}
+        <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:12}}>
+          <button style={btnBase} onClick={prevMonth}>←</button>
+          <div style={{fontFamily:"'Playfair Display',serif",fontWeight:700,fontSize:"1rem",color:T.primary}}>
+            {MONTH_NAMES[currentMonth.getMonth()]} {currentMonth.getFullYear()}
+          </div>
+          <div style={{display:"flex",gap:6}}>
+            <button style={{...btnBase,background:"#fffbeb",color:"#b45309",borderColor:"#fde68a"}} onClick={goToday}>Today</button>
+            <button style={btnBase} onClick={nextMonth}>→</button>
+          </div>
+        </div>
+
+        {/* Day labels */}
+        <div style={{display:"grid",gridTemplateColumns:"repeat(7,1fr)",gap:3,marginBottom:5}}>
+          {DAY_ABBR.map(d=>(
+            <div key={d} style={{fontSize:"0.55rem",color:T.muted,textAlign:"center",fontWeight:700,letterSpacing:"0.1em",textTransform:"uppercase",padding:"3px 0"}}>{d}</div>
+          ))}
+        </div>
+
+        {/* Calendar cells */}
+        <div style={{display:"grid",gridTemplateColumns:"repeat(7,1fr)",gap:3}}>
+          {calDays.map((cell,i)=>{
+            if(cell.ghost) return <div key={i} style={{height:42,borderRadius:8,opacity:0.18,display:"flex",alignItems:"center",justifyContent:"center"}}><span style={{fontSize:"0.65rem",color:T.muted}}>{cell.day}</span></div>;
+            const isToday=cell.date===today;
+            const isSelected=cell.date===selectedDate;
+            const future=isFuture(cell.date);
+            const eff=efficiencyMap[cell.date];
+            const hasStreak=activeSet.has(cell.date);
+            const bgCell=isSelected
+              ? "linear-gradient(135deg,#b45309,#92400e)"
+              : future ? "transparent"
+              : eff!==undefined ? effColor(eff,dm)
+              : hasStreak ? (dm?"rgba(249,115,22,0.25)":"#fef3c7")
+              : (dm?"rgba(255,255,255,0.03)":"#fafaf9");
+            const taskCount=(dayData.date===cell.date&&dayData.tasks)?dayData.tasks.length:undefined;
+            return (
+              <div key={i} className="cal-cell" onClick={()=>setSelectedDate(cell.date)}
+                style={{height:42,borderRadius:8,cursor:future?"default":"pointer",
+                  background:bgCell,
+                  border:isToday?`2px solid ${dm?"#d4a853":"#b45309"}`:`1.5px solid ${isSelected?"transparent":dm?"rgba(255,255,255,0.06)":"rgba(0,0,0,0.05)"}`,
+                  opacity:future?0.4:1,
+                  display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",
+                  transition:"all 0.15s",paddingTop:2}}>
+                <div style={{fontSize:"0.72rem",fontWeight:isToday||isSelected?700:400,
+                  color:isSelected?"#fff":isToday?(dm?"#d4a853":"#b45309"):T.primary,lineHeight:1}}>
+                  {cell.day}
+                </div>
+                {eff!==undefined&&!future&&!isSelected&&(
+                  <div style={{fontSize:"0.44rem",fontWeight:700,marginTop:2,
+                    color:eff>=100?"#b45309":eff>=75?"#047857":eff>=50?"#92400e":"#b91c1c"}}>
+                    {eff}%
+                  </div>
+                )}
+                {!eff&&hasStreak&&!future&&!isSelected&&(
+                  <div style={{fontSize:"0.5rem",marginTop:1}}>🔥</div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Legend */}
+        <div style={{display:"flex",alignItems:"center",gap:5,marginTop:10,justifyContent:"flex-end",flexWrap:"wrap"}}>
+          <span style={{fontSize:"0.5rem",color:T.muted}}>Efficiency:</span>
+          {[null,15,40,65,90,110].map((v,i)=>(
+            <div key={i} style={{display:"flex",alignItems:"center",gap:2}}>
+              <div style={{width:9,height:9,borderRadius:2,background:effColor(v,dm),border:`1px solid ${dm?"rgba(255,255,255,0.07)":"rgba(0,0,0,0.07)"}`}}/>
+              {v!==null&&<span style={{fontSize:"0.42rem",color:T.muted}}>{v===110?"100+":v+"%"}</span>}
+            </div>
+          ))}
+          <span style={{marginLeft:4,fontSize:"0.5rem",color:T.muted}}>🔥=Streak day</span>
+        </div>
+      </div>
+
+      {/* ── To-Do Panel ── */}
+      <div style={{background:T.card,borderRadius:16,padding:"14px 16px",border:`1.5px solid ${T.border}`,boxShadow:`0 1px 4px ${dm?"rgba(0,0,0,0.2)":"rgba(0,0,0,0.04)"}`}}>
+        {/* Date header */}
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:12,paddingBottom:10,borderBottom:`1px solid ${T.border}`}}>
+          <div>
+            <div style={{fontFamily:"'Playfair Display',serif",fontWeight:700,fontSize:"0.95rem",color:T.primary,lineHeight:1.2}}>
+              {selectedDate===today?"📅 Today":fmtDate(selectedDate)}
+            </div>
+            {selectedDate!==today&&<div style={{fontSize:"0.62rem",color:T.muted,marginTop:2}}>{selectedDate}</div>}
+          </div>
+          {saving&&<span style={{fontSize:"0.6rem",color:"#b45309",display:"flex",alignItems:"center",gap:4}}>
+            <div className="spinner spinner-amber" style={{width:12,height:12}}/>Saving…
+          </span>}
+        </div>
+
+        {/* Target Hours + Efficiency Row */}
+        <div style={{background:dm?"rgba(180,83,9,0.1)":"#fffbeb",border:`1.5px solid ${dm?"rgba(212,168,83,0.22)":"#fde68a"}`,borderRadius:12,padding:"11px 14px",marginBottom:14}}>
+          <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:8}}>
+            <span style={{fontSize:"0.68rem",fontWeight:700,color:"#b45309",letterSpacing:"0.05em"}}>🎯 Daily Target</span>
+            <div style={{display:"flex",alignItems:"center",gap:5}}>
+              <input type="number" value={dayData.targetHours||""} min="0" max="24" step="0.5"
+                onChange={e=>updateTargetHours(e.target.value)}
+                placeholder="0"
+                style={{width:52,background:"none",border:`1.5px solid ${dm?"rgba(212,168,83,0.4)":"#fde68a"}`,borderRadius:7,padding:"4px 7px",color:dm?"#fef3c7":"#92400e",fontSize:"0.85rem",textAlign:"center",fontWeight:700,outline:"none"}}/>
+              <span style={{fontSize:"0.68rem",color:dm?"#d4a853":"#b45309",fontWeight:600}}>hrs</span>
+            </div>
+            {efficiency!==null&&el&&(
+              <div style={{marginLeft:"auto",display:"flex",alignItems:"center",gap:6}}>
+                <span style={{fontSize:"0.65rem",color:T.muted}}>{completedHours.toFixed(1)}/{dayData.targetHours}h</span>
+                <div style={{background:efficiency>=100?"#fde68a":efficiency>=75?"#bbf7d0":efficiency>=50?"#fed7aa":"#fecaca",color:efficiency>=100?"#92400e":efficiency>=75?"#047857":efficiency>=50?"#b45309":"#b91c1c",borderRadius:20,padding:"3px 10px",fontSize:"0.7rem",fontWeight:700,border:`1px solid ${efficiency>=100?"#fde68a":efficiency>=75?"#a7f3d0":efficiency>=50?"#fde68a":"#fecaca"}`}}>
+                  {el.emoji} {efficiency}%
+                </div>
+              </div>
+            )}
+          </div>
+          {efficiency!==null&&(
+            <>
+              <ProgBar pct={Math.min(efficiency,100)} color={efficiency>=100?"#d4a853":efficiency>=75?"#22c55e":efficiency>=50?"#f97316":"#ef4444"} h={5}/>
+              {el&&<div style={{fontSize:"0.62rem",color:dm?"#d4a853":"#b45309",marginTop:5,fontWeight:600,textAlign:"center"}}>{el.emoji} {el.text}</div>}
+            </>
+          )}
+          {efficiency===null&&dayData.targetHours>0&&(
+            <div style={{fontSize:"0.65rem",color:T.muted,textAlign:"center"}}>Complete tasks below to see your efficiency score</div>
+          )}
+          {!(dayData.targetHours>0)&&(
+            <div style={{fontSize:"0.65rem",color:T.muted,textAlign:"center"}}>Set a target above to track daily efficiency</div>
+          )}
+        </div>
+
+        {/* Add Task Form */}
+        {!isFuture(selectedDate)&&(
+        <div style={{background:T.card2,border:`1.5px dashed ${T.borderDashed}`,borderRadius:12,padding:"11px",marginBottom:14}}>
+          <div style={{display:"flex",gap:6,marginBottom:7}}>
+            <input value={newTask.text} onChange={e=>setNewTask(t=>({...t,text:e.target.value}))}
+              onKeyDown={e=>e.key==="Enter"&&addTask()} placeholder="Add a task for this day…"
+              style={{flex:1,background:T.input,border:`1.5px solid ${T.borderBtn}`,borderRadius:8,padding:"8px 10px",color:T.primary,fontSize:"0.8rem",outline:"none"}}/>
+          </div>
+          <div style={{display:"flex",gap:6,alignItems:"center",flexWrap:"wrap"}}>
+            <div style={{display:"flex",alignItems:"center",gap:4,flex:"0 0 auto"}}>
+              <span style={{fontSize:"0.62rem",color:T.muted,fontWeight:600}}>⏱</span>
+              <input type="number" value={newTask.hours} onChange={e=>setNewTask(t=>({...t,hours:e.target.value}))}
+                placeholder="hrs" min="0" max="24" step="0.5"
+                style={{width:50,background:T.input,border:`1.5px solid ${T.borderBtn}`,borderRadius:7,padding:"6px 6px",color:T.primary,fontSize:"0.76rem",textAlign:"center",outline:"none"}}/>
+            </div>
+            <select value={newTask.priority} onChange={e=>setNewTask(t=>({...t,priority:e.target.value}))}
+              style={{flex:1,minWidth:80,background:T.input,border:`1.5px solid ${T.borderBtn}`,borderRadius:7,padding:"7px 8px",color:T.secondary,fontSize:"0.72rem",outline:"none"}}>
+              <option value="high">🔴 High</option>
+              <option value="medium">🟡 Medium</option>
+              <option value="low">🔵 Low</option>
+            </select>
+            <select value={newTask.subjectId} onChange={e=>setNewTask(t=>({...t,subjectId:e.target.value}))}
+              style={{flex:1,minWidth:80,background:T.input,border:`1.5px solid ${T.borderBtn}`,borderRadius:7,padding:"7px 8px",color:T.secondary,fontSize:"0.72rem",outline:"none"}}>
+              <option value="">All Subjects</option>
+              {SUBJECT_DEFS.map(s=><option key={s.id} value={s.id}>{s.short} – {s.name.split(" ").slice(0,2).join(" ")}</option>)}
+            </select>
+            <button onClick={addTask}
+              style={{flex:"0 0 auto",background:"#b45309",color:"#fff",border:"none",borderRadius:8,padding:"7px 14px",cursor:"pointer",fontSize:"0.76rem",fontWeight:700,boxShadow:"0 2px 8px rgba(180,83,9,0.35)",whiteSpace:"nowrap"}}>
+              + Add
+            </button>
+          </div>
+        </div>
+        )}
+
+        {/* Task List */}
+        {loading?(
+          <div style={{textAlign:"center",padding:"24px 0",color:T.muted,fontSize:"0.8rem",display:"flex",flexDirection:"column",alignItems:"center",gap:8}}>
+            <div className="spinner spinner-amber"/><span>Loading tasks…</span>
+          </div>
+        ):(dayData.tasks||[]).length===0?(
+          <div style={{textAlign:"center",padding:"24px 0",color:T.muted,fontSize:"0.78rem",lineHeight:1.6}}>
+            {isFuture(selectedDate)?"📅 This is a future date — come back on the day to plan!":"No tasks yet. Add your first task above ↑"}
+          </div>
+        ):(
+          <div style={{display:"flex",flexDirection:"column",gap:6}}>
+            {(dayData.tasks||[]).map(task=>{
+              const subj=SUBJECT_DEFS.find(s=>s.id===task.subjectId);
+              const p=PS[task.priority||"medium"];
+              return (
+                <div key={task.id} className="todo-task-row"
+                  style={{background:task.done?(dm?"rgba(4,120,87,0.12)":"#f0fdf4"):T.card2,border:`1.5px solid ${task.done?(dm?"rgba(4,120,87,0.3)":"#bbf7d0"):T.border}`,opacity:task.done?0.82:1}}>
+                  <button onClick={()=>toggleTask(task.id)}
+                    style={{width:19,height:19,borderRadius:5,flexShrink:0,marginTop:2,background:task.done?"#047857":"none",border:`2px solid ${task.done?"#047857":T.borderBtn}`,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",color:"#fff",fontSize:"0.65rem",transition:"all 0.15s"}}>
+                    {task.done?"✓":""}
+                  </button>
+                  <div style={{flex:1,minWidth:0}}>
+                    <div style={{fontSize:"0.8rem",fontWeight:500,color:task.done?T.muted:T.primary,textDecoration:task.done?"line-through":"none",lineHeight:1.4,marginBottom:5}}>
+                      {task.text}
+                    </div>
+                    <div style={{display:"flex",gap:4,flexWrap:"wrap",alignItems:"center"}}>
+                      {task.hours>0&&<span style={{background:T.btn,color:T.subtle,border:`1px solid ${T.borderBtn}`,borderRadius:20,padding:"2px 8px",fontSize:"0.62rem",fontWeight:500}}>⏱ {task.hours}h</span>}
+                      <span style={{background:p.bg,color:p.c,border:`1px solid ${p.border}`,borderRadius:20,padding:"2px 8px",fontSize:"0.62rem",fontWeight:600}}>{p.l}</span>
+                      {subj&&<span style={{background:dm?subj.color+"22":subj.light,color:subj.text,border:`1px solid ${subj.color}28`,borderRadius:20,padding:"2px 8px",fontSize:"0.62rem",fontWeight:600}}>{subj.short}</span>}
+                    </div>
+                  </div>
+                  <button onClick={()=>deleteTask(task.id)}
+                    style={{background:"none",border:"none",color:T.muted,cursor:"pointer",fontSize:"0.75rem",padding:4,flexShrink:0,lineHeight:1}}>✕</button>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {/* Task footer summary */}
+        {(dayData.tasks||[]).length>0&&(
+          <div style={{marginTop:12,paddingTop:10,borderTop:`1px solid ${T.border}`,display:"flex",justifyContent:"space-between",fontSize:"0.65rem",color:T.muted,flexWrap:"wrap",gap:6}}>
+            <span>{(dayData.tasks||[]).filter(t=>t.done).length}/{(dayData.tasks||[]).length} tasks done</span>
+            <span>{completedHours.toFixed(1)}h completed of {totalTaskHours.toFixed(1)}h planned</span>
+            {dayData.targetHours>0&&<span style={{color:efficiency>=100?"#d4a853":efficiency>=75?"#047857":"#b45309",fontWeight:600}}>{efficiency}% efficiency</span>}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────
+// AUTH SCREEN
+// ─────────────────────────────────────────────────────────
+function AuthScreen({ onLogin }) {
+  const {darkMode:dm}=useContext(ThemeContext);
+  const T=getT(dm);
+  const [tab,setTab]=useState("login");
+  const [username,setUsername]=useState("");
+  const [password,setPassword]=useState("");
+  const [confirmPwd,setConfirmPwd]=useState("");
+  const [displayName,setDisplayName]=useState("");
+  const [loading,setLoading]=useState(false);
+  const [error,setError]=useState("");
+  const [showPwd,setShowPwd]=useState(false);
+  const [success,setSuccess]=useState("");
+  const clean=s=>s.toLowerCase().replace(/[^a-z0-9_]/g,"").slice(0,20);
+  const validUn=u=>/^[a-z0-9_]{3,20}$/.test(u);
+  const reset=()=>{ setError(""); setSuccess(""); setPassword(""); setConfirmPwd(""); };
+
+  const handleLogin=async()=>{
+    const u=username.trim(); if(!u||!password){setError("Please fill in all fields.");return;}
+    setLoading(true);setError("");
+    try {
+      const user=await authLogin(u,password);
+      sessionSet(user); onLogin(user);
+    } catch(e) {
+      if(e.message==="USER_NOT_FOUND"||e.code==="auth/user-not-found") setError("No account found. Please register first.");
+      else if(e.message==="WRONG_PASSWORD"||e.code==="auth/wrong-password") setError("Incorrect password. Please try again.");
+      else if(e.code==="auth/too-many-requests") setError("Too many attempts. Please try again later.");
+      else setError("Login failed. Please try again.");
+    }
+    setLoading(false);
+  };
+
+  const handleRegister=async()=>{
+    const u=username.trim(),nm=displayName.trim();
+    if(!validUn(u)){setError("Username: 3–20 chars, letters/numbers/underscore only.");return;}
+    if(!nm){setError("Please enter your display name.");return;}
+    if(password.length<6){setError("Password must be at least 6 characters.");return;}
+    if(password!==confirmPwd){setError("Passwords do not match.");return;}
+    setLoading(true);setError("");
+    try {
+      const user=await authRegister(u,nm,password);
+      setSuccess("Account created! Logging you in…");
+      setTimeout(()=>{ sessionSet(user); onLogin(user); },700);
+    } catch(e) {
+      if(e.message==="USERNAME_TAKEN"||e.code==="auth/email-already-in-use") setError("That username is already taken. Please choose another.");
+      else setError("Registration failed. Please try again.");
+    }
+    setLoading(false);
+  };
+
+  const handleKey=e=>{ if(e.key==="Enter"&&!loading) tab==="login"?handleLogin():handleRegister(); };
+
+  return (
+    <div style={{minHeight:"100vh",background:T.page,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:"20px",transition:"background 0.25s"}}>
+      <div style={{position:"fixed",top:16,right:16,zIndex:100}}><DarkToggle/></div>
+      {!FB&&(
+        <div className="fb-banner" style={{maxWidth:400,width:"100%",marginBottom:0}}>
+          ⚠️ <strong>Firebase not configured</strong> — running in local mode. Data is saved on this device only and won't sync across devices. To enable sync, replace the <code>FIREBASE_CONFIG</code> values at the top of this file.
+        </div>
+      )}
+      <div style={{background:T.card,borderRadius:24,padding:"28px 24px 32px",maxWidth:400,width:"100%",border:`1.5px solid ${T.border}`,boxShadow:`0 24px 72px ${dm?"rgba(0,0,0,0.5)":"rgba(0,0,0,0.10)"}`,animation:"fadeUp 0.35s ease both",marginTop:FB?0:12,transition:"background 0.25s,border-color 0.25s"}}>
+        <div style={{textAlign:"center",marginBottom:24}}>
+          <div style={{fontSize:"2.4rem",marginBottom:10,lineHeight:1}}>📚</div>
+          <div style={{fontFamily:"'Playfair Display',serif",fontSize:"1.35rem",fontWeight:700,color:T.primary,letterSpacing:"-0.3px",lineHeight:1.2,marginBottom:4}}>CA Final Study Tracker</div>
+          <div style={{fontSize:"0.71rem",color:T.muted,marginBottom:3}}>for CA Final Students</div>
+          <div style={{fontSize:"0.69rem",color:"#b45309",fontWeight:600}}>Prepared by CA Avishi Gupta</div>
+        </div>
+        <div style={{display:"flex",borderRadius:12,overflow:"hidden",border:`1.5px solid ${T.borderBtn}`,marginBottom:22}}>
+          {[["login","Login"],["register","Create Account"]].map(([t,l])=>(
+            <button key={t} className={`tab-btn ${tab===t?"active":"inactive"}`} onClick={()=>{setTab(t);reset();}}>{l}</button>
+          ))}
+        </div>
+        {FB&&<div style={{background:T.card2,border:`1px solid ${T.border}`,borderRadius:10,padding:"8px 12px",marginBottom:18,display:"flex",gap:8,alignItems:"flex-start"}}>
+          <span style={{fontSize:"0.85rem",flexShrink:0}}>🔒</span>
+          <div style={{fontSize:"0.66rem",color:T.subtle,lineHeight:1.5}}>Your progress syncs across all devices when you log in with the same credentials.</div>
+        </div>}
+        <div style={{display:"flex",flexDirection:"column",gap:11}}>
+          <div>
+            <label style={{fontSize:"0.72rem",fontWeight:600,color:T.secondary,display:"block",marginBottom:5}}>Username</label>
+            <input className="auth-input" value={username} onChange={e=>setUsername(clean(e.target.value))} onKeyDown={handleKey} placeholder="e.g. priya_sharma" autoCapitalize="none" autoCorrect="off" autoComplete="username"/>
+            {tab==="register"&&<div style={{fontSize:"0.63rem",color:T.muted,marginTop:4,paddingLeft:2}}>3–20 chars · letters, numbers, underscore only</div>}
+          </div>
+          {tab==="register"&&(
+            <div>
+              <label style={{fontSize:"0.72rem",fontWeight:600,color:T.secondary,display:"block",marginBottom:5}}>Your Name</label>
+              <input className="auth-input" value={displayName} onChange={e=>setDisplayName(e.target.value)} onKeyDown={handleKey} placeholder="e.g. Priya Sharma" autoComplete="name"/>
+            </div>
+          )}
+          <div>
+            <label style={{fontSize:"0.72rem",fontWeight:600,color:T.secondary,display:"block",marginBottom:5}}>Password</label>
+            <div style={{position:"relative"}}>
+              <input className="auth-input" type={showPwd?"text":"password"} value={password} onChange={e=>setPassword(e.target.value)} onKeyDown={handleKey} placeholder={tab==="register"?"Min. 6 characters":"Enter your password"} autoComplete={tab==="register"?"new-password":"current-password"} style={{paddingRight:44}}/>
+              <button onClick={()=>setShowPwd(s=>!s)} style={{position:"absolute",right:12,top:"50%",transform:"translateY(-50%)",background:"none",border:"none",cursor:"pointer",fontSize:"0.8rem",color:T.muted,padding:4}}>{showPwd?"🙈":"👁️"}</button>
+            </div>
+          </div>
+          {tab==="register"&&(
+            <div>
+              <label style={{fontSize:"0.72rem",fontWeight:600,color:T.secondary,display:"block",marginBottom:5}}>Confirm Password</label>
+              <input className="auth-input" type={showPwd?"text":"password"} value={confirmPwd} onChange={e=>setConfirmPwd(e.target.value)} onKeyDown={handleKey} placeholder="Re-enter password" autoComplete="new-password"/>
+            </div>
+          )}
+        </div>
+        {error&&<div style={{marginTop:14,background:"#fef2f2",border:"1px solid #fecaca",borderRadius:9,padding:"9px 12px",fontSize:"0.73rem",color:"#b91c1c",lineHeight:1.5,display:"flex",gap:7,alignItems:"flex-start"}}><span style={{flexShrink:0}}>⚠️</span>{error}</div>}
+        {success&&<div style={{marginTop:14,background:"#ecfdf5",border:"1px solid #a7f3d0",borderRadius:9,padding:"9px 12px",fontSize:"0.73rem",color:"#047857",lineHeight:1.5,display:"flex",gap:7,alignItems:"center"}}><span>✅</span>{success}</div>}
+        <button onClick={tab==="login"?handleLogin:handleRegister} disabled={loading}
+          style={{width:"100%",marginTop:18,background:loading?T.ctaLoading:T.cta,color:T.ctaText,border:"none",borderRadius:12,padding:"13px",fontSize:"0.88rem",cursor:loading?"default":"pointer",fontWeight:700,transition:"all 0.18s ease",display:"flex",alignItems:"center",justifyContent:"center",gap:10,boxShadow:loading?"none":`0 4px 16px ${dm?"rgba(250,250,249,0.12)":"rgba(28,25,23,0.18)"}`}}>
+          {loading?<><div className="spinner"/><span>Please wait…</span></>:tab==="login"?"Login →":"Create Account →"}
+        </button>
+        <div style={{textAlign:"center",marginTop:16,fontSize:"0.73rem",color:T.muted}}>
+          {tab==="login"?<>Don't have an account?{" "}<button onClick={()=>{setTab("register");reset();}} style={{background:"none",border:"none",color:"#b45309",fontWeight:600,cursor:"pointer",fontSize:"0.73rem",textDecoration:"underline"}}>Register here</button></>
+          :<>Already have an account?{" "}<button onClick={()=>{setTab("login");reset();}} style={{background:"none",border:"none",color:"#b45309",fontWeight:600,cursor:"pointer",fontSize:"0.73rem",textDecoration:"underline"}}>Login here</button></>}
+        </div>
+      </div>
+      <div style={{marginTop:20,fontSize:"0.65rem",color:T.muted,textAlign:"center",lineHeight:1.6}}>CA Final · Prepared by CA Avishi Gupta{FB?<><br/>Your data is saved securely and syncs across devices.</>:<><br/>Running in local mode — configure Firebase for cross-device sync.</>}</div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────
+// TRACKER APP
+// ─────────────────────────────────────────────────────────
+function TrackerApp({ user, onLogout }) {
+  const {darkMode:dm}=useContext(ThemeContext);
+  const T=getT(dm);
+  const [view,setView]=useState("dashboard");
+  const [st,setSt]=useState(null);
+  const [nameInput,setNameInput]=useState("");
+  const [editingName,setEditingName]=useState(false);
+  const [filterStatus,setFilter]=useState("all");
+  const [filterPri,setFilterPri]=useState("all");
+  const [filterClass,setFilterClass]=useState("all");
+  const [addInputs,setAddInputs]=useState({});
+  const [noteModal,setNoteModal]=useState(null);
+  const [noteText,setNoteText]=useState("");
+  const [reorderMode,setReorderMode]=useState(false);
+  const [logoutConfirm,setLogoutConfirm]=useState(false);
+  const [saving,setSaving]=useState(false);
+  const [dashTab,setDashTab]=useState("subjects");
+  const [showTutorial,setShowTutorial]=useState(()=>{ try{return!localStorage.getItem(`cafinal_tut:${user.username}`);}catch(e){return false;} });
+  const [examDate,setExamDate]=useState(()=>{ try{return localStorage.getItem('cafinal_examdate')||"2026-11-01";}catch(e){return "2026-11-01";} });
+  const [showExamPicker,setShowExamPicker]=useState(false);
+  const [efficiencyMap,setEfficiencyMap]=useState({});
+  const [streak,setStreak]=useState(()=>{ try{return JSON.parse(localStorage.getItem(`cafinal_streak:${user.username}`)||"{}");} catch(e){return {};}});
+
+  // Load efficiency map
+  useEffect(()=>{
+    loadEfficiencyMap(user.uid).then(m=>setEfficiencyMap(m||{}));
+  },[user.uid]);
+
+  // Streak recording
+  const recordActivity=useCallback(()=>{
+    const today=todayStr();
+    setStreak(prev=>{
+      if(prev.lastDate===today) return prev;
+      const yesterday=new Date(); yesterday.setDate(yesterday.getDate()-1);
+      const yStr=yesterday.toISOString().slice(0,10);
+      const newCurrent=prev.lastDate===yStr?(prev.current||0)+1:1;
+      const newLongest=Math.max(newCurrent,prev.longest||0);
+      const activeDays=[...new Set([...(prev.activeDays||[]),today])].slice(-90);
+      const next={current:newCurrent,longest:newLongest,lastDate:today,activeDays};
+      try{localStorage.setItem(`cafinal_streak:${user.username}`,JSON.stringify(next));}catch(e){}
+      return next;
+    });
+  },[user.username]);
+
+  const handleEfficiencyUpdate=useCallback((dateStr,eff)=>{
+    setEfficiencyMap(m=>({...m,[dateStr]:eff}));
+  },[]);
+
+  const selectedExam=EXAM_OPTIONS.find(o=>o.date===examDate)||EXAM_OPTIONS[0];
+  const getDays=()=>getDaysTo(examDate);
+  const changeExamDate=(d)=>{ setExamDate(d); try{localStorage.setItem('cafinal_examdate',d);}catch(e){} setShowExamPicker(false); };
+
+  // Listen to tracker data (Firestore real-time or localStorage)
+  useEffect(()=>{
+    const unsub=listenTracker(user.uid,data=>{
+      if(data) setSt(data);
+      else setSt(buildInit());
+    });
+    return ()=>{ if(typeof unsub==="function") unsub(); };
+  },[user.uid]);
+
+  // Save tracker on change (debounced)
+  const saveTimer=useRef(null);
+  const inited=useRef(false);
+  useEffect(()=>{
+    if(!st) return;
+    if(!inited.current){inited.current=true;return;}
+    setSaving(true);
+    clearTimeout(saveTimer.current);
+    saveTimer.current=setTimeout(()=>{
+      saveTracker(user.uid,st).then(()=>setTimeout(()=>setSaving(false),500));
+    },800);
+  },[st,user.uid]);
+
+  const mut=useCallback(fn=>{ setSt(prev=>fn(prev)); recordActivity(); },[recordActivity]);
+
+  if(!st) return(
+    <div style={{display:"flex",alignItems:"center",justifyContent:"center",height:"100vh",background:T.page,flexDirection:"column",gap:12}}>
+      <div className="spinner spinner-amber" style={{width:28,height:28}}/>
+      <div style={{color:T.muted,fontSize:"0.82rem"}}>Loading your tracker…</div>
+    </div>
+  );
+
+  const getTopic=id=>st.topicData[id]||{status:"pending",priority:"medium",note:""};
+  const setTopic=(id,patch)=>mut(p=>({...p,topicData:{...p.topicData,[id]:{...getTopic(id),...patch}}}));
+  const getOrder=sKey=>{
+    if(st.chapterOrder[sKey]&&st.chapterOrder[sKey].length>0) return st.chapterOrder[sKey];
+    const init=buildInit();
+    if(init.chapterOrder[sKey]&&init.chapterOrder[sKey].length>0){
+      mut(p=>({...p,chapterOrder:{...p.chapterOrder,[sKey]:init.chapterOrder[sKey]},chapterNames:{...p.chapterNames,...init.chapterNames}}));
+      return init.chapterOrder[sKey];
+    }
+    return [];
+  };
+
+  const addChapter=(sKey)=>{
+    const name=(addInputs[sKey]||"").trim(); if(!name) return;
+    const id=uid();
+    mut(p=>({...p,chapterOrder:{...p.chapterOrder,[sKey]:[...getOrder(sKey),id]},chapterNames:{...p.chapterNames,[id]:name}}));
+    setAddInputs(a=>({...a,[sKey]:""}));
+  };
+  const moveChapter=(sKey,idx,dir)=>{
+    const order=[...getOrder(sKey)],ni=idx+dir;
+    if(ni<0||ni>=order.length) return;
+    [order[idx],order[ni]]=[order[ni],order[idx]];
+    mut(p=>({...p,chapterOrder:{...p.chapterOrder,[sKey]:order}}));
+  };
+  const delChapter=(sKey,id)=>mut(p=>({...p,chapterOrder:{...p.chapterOrder,[sKey]:p.chapterOrder[sKey].filter(x=>x!==id)}}));
+  const getProgress=ids=>{
+    const done=ids.filter(id=>getTopic(id).status==="done").length;
+    const inp=ids.filter(id=>getTopic(id).status==="inprogress").length;
+    return{done,inp,total:ids.length,pct:ids.length?Math.round(done/ids.length*100):0};
+  };
+  const allIds=SUBJECT_DEFS.flatMap(s=>s.sets?s.sets.flatMap(set=>getOrder(`${s.id}_${set.id}`)):getOrder(s.id));
+  const overall=getProgress(allIds);
+  const subject=SUBJECT_DEFS.find(s=>s.id===view);
+
+  // ── Modals ──
+  const EditNameModal=()=>(
+    <div className="modal-bg">
+      <div style={{background:T.card,borderRadius:18,padding:22,width:"100%",maxWidth:360,border:`1.5px solid ${T.border}`,boxShadow:`0 24px 60px ${dm?"rgba(0,0,0,0.5)":"rgba(0,0,0,0.12)"}`,textAlign:"center"}}>
+        <div style={{fontFamily:"'Playfair Display',serif",fontWeight:700,fontSize:"1rem",color:T.primary,marginBottom:14}}>Update display name</div>
+        <input value={nameInput} onChange={e=>setNameInput(e.target.value)} placeholder="Your name" autoFocus className="auth-input" style={{textAlign:"center",marginBottom:12}}/>
+        <div style={{display:"flex",gap:8}}>
+          <button onClick={async()=>{ if(!nameInput.trim()) return; if(FB&&fbAuth.currentUser) await fbAuth.currentUser.updateProfile({displayName:nameInput.trim()}); if(FB) await fbDb.collection("users").doc(user.uid).set({name:nameInput.trim()},{merge:true}); else { const raw=localStorage.getItem(`ca_user:${user.username}`); if(raw){const u=JSON.parse(raw);u.name=nameInput.trim();localStorage.setItem(`ca_user:${user.username}`,JSON.stringify(u));}} user.name=nameInput.trim(); sessionSet({...user,name:nameInput.trim()}); setEditingName(false); setNameInput(""); setSt(s=>({...s})); }} style={{flex:1,background:T.cta,color:T.ctaText,border:"none",borderRadius:10,padding:10,cursor:"pointer",fontWeight:700,fontSize:"0.83rem"}}>Save</button>
+          <button onClick={()=>{setEditingName(false);setNameInput("");}} style={{flex:1,background:T.btn,color:T.secondary,border:`1.5px solid ${T.borderBtn}`,borderRadius:10,padding:10,cursor:"pointer",fontSize:"0.83rem"}}>Cancel</button>
+        </div>
+      </div>
+    </div>
+  );
+  const LogoutModal=()=>(
+    <div className="modal-bg">
+      <div style={{background:T.card,borderRadius:18,padding:24,width:"100%",maxWidth:340,border:`1.5px solid ${T.border}`,boxShadow:`0 24px 60px ${dm?"rgba(0,0,0,0.5)":"rgba(0,0,0,0.12)"}`,textAlign:"center"}}>
+        <div style={{fontSize:"1.8rem",marginBottom:10}}>👋</div>
+        <div style={{fontFamily:"'Playfair Display',serif",fontWeight:700,fontSize:"1rem",color:T.primary,marginBottom:6}}>Log out?</div>
+        <div style={{fontSize:"0.74rem",color:T.muted,marginBottom:20,lineHeight:1.5}}>Your progress is saved and will be here when you log back in{FB?", from any device.":"."}</div>
+        <div style={{display:"flex",gap:8}}>
+          <button onClick={()=>{ authLogout(); onLogout(); }} style={{flex:1,background:T.cta,color:T.ctaText,border:"none",borderRadius:10,padding:11,cursor:"pointer",fontWeight:700,fontSize:"0.85rem"}}>Log Out</button>
+          <button onClick={()=>setLogoutConfirm(false)} style={{flex:1,background:T.btn,color:T.secondary,border:`1.5px solid ${T.borderBtn}`,borderRadius:10,padding:11,cursor:"pointer",fontSize:"0.85rem"}}>Cancel</button>
+        </div>
+      </div>
+    </div>
+  );
+
+  // ── QUOTES ──
+  const QUOTES=[
+    {text:"The secret of getting ahead is getting started.",author:"Mark Twain"},
+    {text:"Success is the sum of small efforts, repeated day in and day out.",author:"Robert Collier"},
+    {text:"Don't watch the clock; do what it does — keep going.",author:"Sam Levenson"},
+    {text:"It always seems impossible until it's done.",author:"Nelson Mandela"},
+    {text:"Discipline is the bridge between goals and accomplishment.",author:"Jim Rohn"},
+    {text:"You don't have to be great to start, but you have to start to be great.",author:"Zig Ziglar"},
+    {text:"Push yourself, because no one else is going to do it for you.",author:"Unknown"},
+    {text:"Great things never come from comfort zones.",author:"Unknown"},
+    {text:"Success doesn't just find you. You have to go out and get it.",author:"Unknown"},
+    {text:"Don't stop when you're tired. Stop when you're done.",author:"Unknown"},
+    {text:"Hard work beats talent when talent doesn't work hard.",author:"Tim Notke"},
+    {text:"Don't count the days, make the days count.",author:"Muhammad Ali"},
+    {text:"Strive for progress, not perfection.",author:"Unknown"},
+    {text:"The future belongs to those who believe in the beauty of their dreams.",author:"Eleanor Roosevelt"},
+    {text:"Little by little, a little becomes a lot.",author:"Tanzanian Proverb"},
+  ];
+  const todayQuote=QUOTES[Math.floor(Date.now()/86400000)%QUOTES.length];
+  const today=todayStr();
+  const todayEff=efficiencyMap[today];
+  const todayEffLabel=effLabel(todayEff);
+
+  // ─────────────── DASHBOARD ───────────────
+  if(view==="dashboard") return (
+    <div style={{minHeight:"100vh",background:T.page,transition:"background 0.25s"}}>
+      {/* Header */}
+      <div style={{background:T.header,borderBottom:`1.5px solid ${T.border}`,padding:"16px 20px 12px",position:"sticky",top:0,zIndex:10,boxShadow:`0 2px 8px ${dm?"rgba(0,0,0,0.3)":"rgba(0,0,0,0.04)"}`,transition:"background 0.25s,border-color 0.25s"}}>
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start"}}>
+          <div>
+            <div style={{fontFamily:"'Playfair Display',serif",fontSize:"1.2rem",fontWeight:700,color:T.primary,letterSpacing:"-0.3px",lineHeight:1.25}}>
+              CA Final Study Tracker<br/>
+              <div style={{position:"relative",display:"inline-block"}}>
+                <button onClick={()=>setShowExamPicker(v=>!v)} style={{background:"none",border:"none",padding:0,cursor:"pointer",fontFamily:"'Playfair Display',serif",fontSize:"0.92rem",fontWeight:600,color:"#b45309",letterSpacing:"-0.3px",display:"inline-flex",alignItems:"center",gap:4}}>
+                  for {selectedExam.label} Students <span style={{fontSize:"0.6rem",color:T.muted,fontWeight:400,marginTop:1}}>▾</span>
+                </button>
+                {showExamPicker&&(
+                  <div style={{position:"absolute",left:0,top:"calc(100% + 6px)",background:T.card,border:`1.5px solid ${T.border}`,borderRadius:12,padding:"6px 4px",zIndex:999,boxShadow:`0 8px 32px ${dm?"rgba(0,0,0,0.6)":"rgba(0,0,0,0.14)"}`,minWidth:190}}>
+                    <div style={{fontSize:"0.56rem",fontWeight:700,color:T.muted,letterSpacing:"0.12em",textTransform:"uppercase",padding:"4px 10px 6px"}}>Select Exam Attempt</div>
+                    {EXAM_OPTIONS.map(opt=>(
+                      <button key={opt.date} onClick={()=>changeExamDate(opt.date)}
+                        style={{display:"block",width:"100%",textAlign:"left",background:opt.date===examDate?(dm?"rgba(180,83,9,0.18)":"#fffbeb"):"none",border:"none",borderRadius:8,padding:"7px 12px",cursor:"pointer",color:opt.date===examDate?"#b45309":T.secondary,fontSize:"0.74rem",fontWeight:opt.date===examDate?700:400,fontFamily:"'DM Sans',sans-serif"}}>
+                        {opt.date===examDate?"✓ ":""}{opt.display}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+            <div style={{color:T.muted,fontSize:"0.67rem",marginTop:3}}>Prepared by <span style={{color:"#b45309",fontWeight:600}}>CA Avishi Gupta</span></div>
+          </div>
+          <div style={{display:"flex",flexDirection:"column",gap:6,alignItems:"flex-end"}}>
+            <div style={{display:"flex",gap:6,alignItems:"center"}}><DarkToggle/><button className="tut-help-btn" onClick={()=>setShowTutorial(true)}>❓</button></div>
+            <button onClick={()=>{setNameInput(user.name);setEditingName(true);}} style={{background:T.btn,border:`1.5px solid ${T.borderBtn}`,borderRadius:8,padding:"4px 10px",fontSize:"0.64rem",color:T.subtle,cursor:"pointer",fontWeight:500,whiteSpace:"nowrap"}}>✏️ {user.name}</button>
+            <button onClick={()=>setLogoutConfirm(true)} style={{background:"none",border:"none",color:T.muted,cursor:"pointer",fontSize:"0.62rem",fontWeight:500,padding:"2px 0"}}>Sign out ↗</button>
+            <a href="https://boslive.icai.org/index.php" target="_blank" rel="noopener noreferrer" style={{background:dm?"rgba(8,145,178,0.18)":"#ecfeff",color:"#0e7490",border:"1.5px solid #0891B255",borderRadius:8,padding:"4px 10px",fontSize:"0.62rem",fontWeight:600,textDecoration:"none",display:"block",textAlign:"center",marginTop:1}}>📖 BOS Portal ↗</a>
+          </div>
+        </div>
+        <div style={{marginTop:8,display:"flex",alignItems:"center",gap:5,fontSize:"0.61rem",color:saving?"#b45309":"#10b981"}}>
+          <div style={{width:5,height:5,borderRadius:"50%",background:saving?"#b45309":"#10b981",animation:saving?"pulse 1s ease infinite":"none"}}/>
+          {saving?"Saving…":FB?"Synced via Firebase":"Saved locally"}
+        </div>
+      </div>
+
+      <div style={{padding:"16px 16px 50px"}}>
+        {/* Hero card */}
+        <div style={{background:"linear-gradient(135deg,#1c1917 0%,#2d2522 55%,#1c1917 100%)",borderRadius:18,padding:"20px 22px",marginBottom:14,position:"relative",overflow:"visible"}}>
+          <div style={{position:"absolute",top:0,right:0,width:130,height:130,borderRadius:18,overflow:"hidden",pointerEvents:"none"}}>
+            <div style={{position:"absolute",top:-50,right:-50,width:180,height:180,background:"radial-gradient(circle,rgba(255,255,255,0.05) 0%,transparent 70%)",borderRadius:"50%"}}/>
+          </div>
+          <div style={{marginBottom:14,paddingBottom:14,borderBottom:"1px solid rgba(255,255,255,0.07)"}}>
+            <div style={{fontFamily:"'Playfair Display',serif",fontSize:"1.1rem",fontWeight:700,color:"#fafaf9",lineHeight:1.3}}>Hi {user.name},</div>
+            <div style={{color:"#a8a29e",fontSize:"0.74rem",marginTop:3,lineHeight:1.5}}>
+              Days left for <span style={{color:"#d4a853",fontWeight:600}}>{selectedExam.label} Exams</span>:{" "}
+              <span style={{color:"#d4a853",fontWeight:700,fontSize:"0.85rem"}}>{getDays()}</span>.{" "}
+              {getDays()>60?" Stay consistent! 💪":getDays()>30?" Final stretch — push hard! 🔥":" It's crunch time! 🚀"}
+            </div>
+          </div>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+            <div>
+              <div style={{color:"#78716c",fontSize:"0.56rem",fontWeight:600,letterSpacing:"0.14em",textTransform:"uppercase",marginBottom:5}}>Days Remaining</div>
+              <div style={{fontFamily:"'Playfair Display',serif",fontSize:"3rem",fontWeight:800,lineHeight:1,color:"#fafaf9",letterSpacing:"-2px"}}>{getDays()}</div>
+              <div style={{position:"relative",display:"inline-block"}}>
+                <button onClick={()=>setShowExamPicker(v=>!v)} style={{background:"none",border:"1px solid rgba(255,255,255,0.18)",borderRadius:8,padding:"3px 9px",marginTop:6,cursor:"pointer",display:"flex",alignItems:"center",gap:5,color:"#a8a29e",fontSize:"0.62rem",fontWeight:500}}>
+                  📅 {selectedExam.display} <span style={{fontSize:"0.55rem",opacity:0.7}}>▾</span>
+                </button>
+              </div>
+            </div>
+            <div style={{display:"flex",flexDirection:"column",alignItems:"center",gap:10}}>
+              <div style={{textAlign:"center",background:"rgba(255,255,255,0.05)",border:"1px solid rgba(255,255,255,0.1)",borderRadius:14,padding:"10px 18px"}}>
+                <div style={{fontSize:"1.6rem",lineHeight:1}}>{streak.current>0?"🔥":"❄️"}</div>
+                <div style={{fontFamily:"'Playfair Display',serif",fontSize:"1.5rem",fontWeight:800,color:streak.current>0?"#f97316":"#94a3b8",lineHeight:1.1,marginTop:2}}>{streak.current||0}</div>
+                <div style={{fontSize:"0.52rem",color:"#78716c",fontWeight:600,letterSpacing:"0.1em",textTransform:"uppercase",marginTop:2}}>Day Streak</div>
+                {streak.longest>0&&<div style={{fontSize:"0.55rem",color:"#57534e",marginTop:3}}>Best: {streak.longest}</div>}
+              </div>
+              <div style={{textAlign:"center"}}>
+                <Ring pct={overall.pct} color="#d4a853" track="rgba(255,255,255,0.1)" size={60}/>
+                <div style={{color:"#57534e",fontSize:"0.6rem",marginTop:4}}>{overall.done}/{overall.total} done</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Quote */}
+        <div style={{background:dm?"linear-gradient(135deg,rgba(180,83,9,0.13),rgba(212,168,83,0.08))":"linear-gradient(135deg,#fffbeb,#fef3c7)",borderRadius:14,padding:"14px 18px",marginBottom:14,border:`1.5px solid ${dm?"rgba(212,168,83,0.22)":"#fde68a"}`,position:"relative",overflow:"hidden"}}>
+          <div style={{position:"absolute",top:-4,left:12,fontFamily:"'Playfair Display',serif",fontSize:"5rem",lineHeight:1,color:dm?"rgba(212,168,83,0.12)":"rgba(180,83,9,0.10)",fontWeight:800,pointerEvents:"none",userSelect:"none"}}>"</div>
+          <div style={{fontSize:"0.58rem",fontWeight:700,color:"#b45309",letterSpacing:"0.13em",textTransform:"uppercase",marginBottom:6}}>✨ Quote of the Day</div>
+          <div style={{fontFamily:"'Playfair Display',serif",fontSize:"0.88rem",fontWeight:600,color:dm?"#fef3c7":"#78350f",lineHeight:1.55,marginBottom:7,paddingLeft:2}}>"{todayQuote.text}"</div>
+          <div style={{fontSize:"0.63rem",color:dm?"#d4a853":"#b45309",fontWeight:600,textAlign:"right"}}>— {todayQuote.author}</div>
+        </div>
+
+        {/* Overall Progress */}
+        <div style={{background:T.card,borderRadius:14,padding:"13px 16px",marginBottom:14,border:`1.5px solid ${T.border}`,boxShadow:`0 1px 4px ${dm?"rgba(0,0,0,0.2)":"rgba(0,0,0,0.04)"}`,transition:"background 0.25s,border-color 0.25s"}}>
+          <div style={{display:"flex",justifyContent:"space-between",marginBottom:8}}>
+            <span style={{fontSize:"0.7rem",color:T.secondary,fontWeight:500}}>Overall Progress</span>
+            <span style={{fontSize:"0.65rem",color:T.muted}}>{overall.pct}% complete</span>
+          </div>
+          <ProgBar pct={overall.pct} color="linear-gradient(90deg,#d4a853,#b45309)" h={6}/>
+          <div style={{display:"flex",gap:8,marginTop:10}}>
+            {[{c:"#047857",darkC:"#34d399",bg:"#ecfdf5",darkBg:"rgba(4,120,87,0.18)",l:"✓ Done",v:overall.done},{c:"#b45309",darkC:"#fbbf24",bg:"#fffbeb",darkBg:"rgba(180,83,9,0.18)",l:"⟳ Active",v:overall.inp},{c:"#9ca3af",darkC:"#9ca3af",bg:"#f9fafb",darkBg:"rgba(255,255,255,0.05)",l:"○ Left",v:overall.total-overall.done-overall.inp}].map(({c,darkC,bg,darkBg,l,v})=>(
+              <div key={l} style={{flex:1,background:dm?darkBg:bg,borderRadius:8,padding:"7px 10px",textAlign:"center",border:`1px solid ${dm?darkC+"22":c+"20"}`,transition:"all 0.25s"}}>
+                <div style={{fontFamily:"'Playfair Display',serif",fontSize:"1.05rem",fontWeight:700,color:dm?darkC:c}}>{v}</div>
+                <div style={{fontSize:"0.58rem",color:dm?darkC:c,opacity:0.75,marginTop:1}}>{l}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* ── STREAK + EFFICIENCY HEATMAP CARD ── */}
+        {(()=>{
+          const days=Array.from({length:84},(_,i)=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(83-i));return d.toISOString().slice(0,10);});
+          const activeSet2=new Set(streak.activeDays||[]);
+          const weeks=[];
+          for(let w=0;w<12;w++) weeks.push(days.slice(w*7,(w+1)*7));
+          return (
+          <div style={{background:T.card,borderRadius:14,padding:"13px 16px",marginBottom:14,border:`1.5px solid ${T.border}`,boxShadow:`0 1px 4px ${dm?"rgba(0,0,0,0.2)":"rgba(0,0,0,0.04)"}`,transition:"background 0.25s,border-color 0.25s"}}>
+            {/* Header */}
+            <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:10}}>
+              <div>
+                <span style={{fontSize:"0.7rem",fontWeight:600,color:T.primary}}>🔥 Streak & Efficiency</span>
+                <span style={{fontSize:"0.58rem",color:T.muted,marginLeft:6}}>Last 12 weeks</span>
+              </div>
+              <div style={{display:"flex",gap:12}}>
+                {[{label:"Streak",val:streak.current||0,color:"#f97316"},{label:"Best",val:streak.longest||0,color:"#d4a853"}].map(({label,val,color})=>(
+                  <div key={label} style={{textAlign:"center"}}>
+                    <div style={{fontFamily:"'Playfair Display',serif",fontSize:"1rem",fontWeight:700,color}}>{val}</div>
+                    <div style={{fontSize:"0.52rem",color:T.muted}}>{label}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* TODAY'S EFFICIENCY SCORE */}
+            <div style={{background:dm?"rgba(180,83,9,0.1)":"#fffbeb",border:`1.5px solid ${dm?"rgba(212,168,83,0.25)":"#fde68a"}`,borderRadius:12,padding:"10px 14px",marginBottom:12}}>
+              <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:6}}>
+                <div>
+                  <div style={{fontSize:"0.62rem",fontWeight:700,color:"#b45309",letterSpacing:"0.08em",textTransform:"uppercase",marginBottom:2}}>⚡ Today's Efficiency</div>
+                  {todayEff!==undefined&&todayEff!==null?(
+                    <div style={{fontSize:"0.6rem",color:T.muted}}>
+                      {(()=>{
+                        // load today data for display — just show from efficiency map
+                        return null;
+                      })()}
+                      Score: <span style={{fontWeight:600,color:todayEff>=100?"#b45309":todayEff>=75?"#047857":todayEff>=50?"#92400e":"#b91c1c"}}>{todayEff}%</span>
+                    </div>
+                  ):(
+                    <div style={{fontSize:"0.6rem",color:T.muted}}>Go to 📅 Calendar tab to set today's target & tasks</div>
+                  )}
+                </div>
+                {todayEff!==undefined&&todayEff!==null&&todayEffLabel&&(
+                  <div style={{background:todayEff>=100?"#fde68a":todayEff>=75?"#bbf7d0":todayEff>=50?"#fed7aa":"#fecaca",color:todayEff>=100?"#92400e":todayEff>=75?"#047857":todayEff>=50?"#b45309":"#b91c1c",borderRadius:20,padding:"4px 12px",fontSize:"0.78rem",fontWeight:700,border:`1px solid ${todayEff>=100?"#fde68a":todayEff>=75?"#a7f3d0":todayEff>=50?"#fde68a":"#fecaca"}`}}>
+                    {todayEffLabel.emoji} {todayEff}%
+                  </div>
+                )}
+              </div>
+              <ProgBar pct={Math.min(todayEff||0,100)} color={todayEff>=100?"#d4a853":todayEff>=75?"#22c55e":todayEff>=50?"#f97316":"#ef4444"} h={4}/>
+              {todayEff===undefined||todayEff===null?(
+                <div style={{marginTop:5,textAlign:"center"}}>
+                  <button onClick={()=>setDashTab("calendar")} style={{background:"none",border:"none",color:"#b45309",cursor:"pointer",fontSize:"0.66rem",fontWeight:600,textDecoration:"underline"}}>Set up today's to-do list →</button>
+                </div>
+              ):todayEffLabel&&(
+                <div style={{marginTop:4,fontSize:"0.61rem",color:todayEffLabel.color,fontWeight:600,textAlign:"center"}}>{todayEffLabel.emoji} {todayEffLabel.text}</div>
+              )}
+            </div>
+
+            {/* Heatmap grid */}
+            <div style={{display:"flex",gap:3}}>
+              <div style={{display:"flex",flexDirection:"column",gap:2,paddingTop:16}}>
+                {["S","M","T","W","T","F","S"].map((d,i)=>(
+                  <div key={i} style={{height:11,fontSize:"0.44rem",color:T.muted,lineHeight:"11px",width:10,textAlign:"right",fontWeight:500}}>{d}</div>
+                ))}
+              </div>
+              <div style={{flex:1,display:"flex",gap:2,overflowX:"auto"}}>
+                {weeks.map((week,wi)=>(
+                  <div key={wi} style={{display:"flex",flexDirection:"column",gap:2}}>
+                    <div style={{height:14,fontSize:"0.42rem",color:T.muted,textAlign:"center",lineHeight:"14px"}}>
+                      {week.some(d=>d.endsWith("-01"))?new Date(week.find(d=>d.endsWith("-01"))).toLocaleString("default",{month:"short"}):""}
+                    </div>
+                    {week.map(dateStr=>{
+                      const isToday2=dateStr===today;
+                      const active=activeSet2.has(dateStr);
+                      const isFuture2=dateStr>today;
+                      const eff2=efficiencyMap[dateStr];
+                      // color priority: efficiency data > streak activity > nothing
+                      let cellBg;
+                      if(isFuture2) cellBg="transparent";
+                      else if(eff2!==undefined&&eff2!==null) cellBg=effColor(eff2,dm);
+                      else if(active) cellBg=dm?"rgba(249,115,22,0.35)":"#fed7aa";
+                      else cellBg=dm?"rgba(255,255,255,0.06)":"#e7e5e4";
+                      return(
+                        <div key={dateStr} title={`${dateStr}${eff2!==undefined?` · ${eff2}% efficiency`:active?" · Study day":""}`}
+                          style={{width:11,height:11,borderRadius:2.5,background:cellBg,
+                            border:isToday2?`1.5px solid ${dm?"#f97316":"#b45309"}`:`1px solid ${isFuture2?"transparent":dm?"rgba(255,255,255,0.05)":"rgba(0,0,0,0.06)"}`,
+                            transition:"background 0.2s",cursor:"default"}}/>
+                      );
+                    })}
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Efficiency legend */}
+            <div style={{display:"flex",alignItems:"center",gap:4,marginTop:8,justifyContent:"flex-end",flexWrap:"wrap",rowGap:4}}>
+              <span style={{fontSize:"0.5rem",color:T.muted}}>No data</span>
+              <div style={{width:10,height:10,borderRadius:2,background:dm?"rgba(255,255,255,0.06)":"#e7e5e4",border:`1px solid ${dm?"rgba(255,255,255,0.08)":"rgba(0,0,0,0.06)"}`}}/>
+              <span style={{fontSize:"0.5rem",color:T.muted,marginLeft:3}}>Efficiency →</span>
+              {[0,20,50,80,100].map((v,i)=>(
+                <div key={i} style={{display:"flex",alignItems:"center",gap:2}}>
+                  <div style={{width:10,height:10,borderRadius:2,background:effColor(v,dm),border:`1px solid ${dm?"rgba(255,255,255,0.08)":"rgba(0,0,0,0.06)"}`}}/>
+                  <span style={{fontSize:"0.44rem",color:T.muted}}>{v===100?"100+":v+"%"}</span>
+                </div>
+              ))}
+              <span style={{fontSize:"0.5rem",color:dm?"rgba(249,115,22,0.8)":"#f97316",marginLeft:3}}>🔥=streak</span>
+            </div>
+          </div>
+          );
+        })()}
+
+        {/* User card */}
+        <div style={{background:T.card,borderRadius:12,padding:"10px 14px",marginBottom:14,border:`1.5px solid ${T.border}`,display:"flex",alignItems:"center",gap:10,boxShadow:`0 1px 3px ${dm?"rgba(0,0,0,0.2)":"rgba(0,0,0,0.03)"}`,transition:"background 0.25s,border-color 0.25s"}}>
+          <div style={{width:34,height:34,borderRadius:"50%",background:dm?"#fafaf9":"#1c1917",display:"flex",alignItems:"center",justifyContent:"center",fontFamily:"'Playfair Display',serif",fontSize:"0.95rem",fontWeight:700,color:dm?"#1c1917":"#fafaf9",flexShrink:0}}>{user.name.charAt(0).toUpperCase()}</div>
+          <div style={{flex:1,minWidth:0}}>
+            <div style={{fontSize:"0.78rem",fontWeight:600,color:T.primary,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{user.name}</div>
+            <div style={{fontSize:"0.63rem",color:T.muted}}>@{user.username} · {selectedExam.label} Candidate</div>
+          </div>
+          <div style={{fontSize:"0.63rem",color:FB?"#10b981":"#b45309",fontWeight:500,background:FB?"#ecfdf5":"#fffbeb",borderRadius:20,padding:"3px 9px",border:`1px solid ${FB?"#a7f3d0":"#fde68a"}`,flexShrink:0}}>{FB?"● Synced":"○ Local"}</div>
+        </div>
+
+        {/* Dashboard tabs */}
+        <div style={{display:"flex",borderRadius:12,overflow:"hidden",border:`1.5px solid ${T.border}`,marginBottom:14,transition:"border-color 0.25s"}}>
+          {[["subjects","📚 Subjects"],["calendar","📅 Calendar"],["links","🔗 Links"]].map(([key,label])=>(
+            <button key={key} onClick={()=>setDashTab(key)} className={`tab-btn ${dashTab===key?"active":"inactive"}`} style={{fontSize:"0.72rem",letterSpacing:"0.01em"}}>{label}</button>
+          ))}
+        </div>
+
+        {/* Subjects tab */}
+        {dashTab==="subjects"&&(
+          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10}}>
+            {SUBJECT_DEFS.map(s=>{
+              const ids=s.sets?s.sets.flatMap(set=>getOrder(`${s.id}_${set.id}`)):getOrder(s.id);
+              const p=getProgress(ids);
+              return (
+                <div key={s.id} className="subj-card fade-up" onClick={()=>{setView(s.id);setReorderMode(false);setFilter("all");setFilterPri("all");}}>
+                  <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:10}}>
+                    <span style={{background:dm?s.color+"22":s.light,color:s.text,borderRadius:7,padding:"3px 9px",fontSize:"0.63rem",fontWeight:700,border:`1px solid ${s.color}${dm?"44":"22"}`}}>{s.short}</span>
+                    <Ring pct={p.pct} color={s.color} track={dm?s.color+"22":s.light} size={40}/>
+                  </div>
+                  <div style={{fontSize:"0.72rem",color:T.secondary,lineHeight:1.45,marginBottom:10,fontWeight:400}}>{s.name}</div>
+                  <ProgBar pct={p.pct} color={s.color} h={4}/>
+                  <div style={{display:"flex",gap:10,fontSize:"0.62rem",marginTop:7}}>
+                    <span style={{color:"#047857",fontWeight:500}}>{p.done}✓</span>
+                    <span style={{color:"#b45309",fontWeight:500}}>{p.inp}⟳</span>
+                    <span style={{color:T.muted}}>{p.total-p.done-p.inp}○</span>
+                    <span style={{color:"#0e7490",fontWeight:500,marginLeft:"auto"}}>🎓{ids.filter(id=>getTopic(id).classAttended).length}</span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {/* Calendar tab */}
+        {dashTab==="calendar"&&(
+          <CalendarTab user={user} efficiencyMap={efficiencyMap} streakActiveDays={streak.activeDays||[]} onEfficiencyUpdate={handleEfficiencyUpdate}/>
+        )}
+
+        {/* Links tab */}
+        {dashTab==="links"&&(
+          <div style={{display:"flex",flexDirection:"column",gap:8}}>
+            {[
+              { category:"📖 ICAI Resources", links:[
+                {label:"BOS Portal",desc:"Board of Studies live portal",url:"https://boslive.icai.org/index.php",color:"#0e7490",light:"#ecfeff",border:"#0891B255"},
+                {label:"Study Material",desc:"ICAI Study Material (May 2026 onwards)",url:"https://boslive.icai.org/study_material_new_paper_details.php?c=final&language=English&year=Applicable%20for%20May%202026%20Exam%20Onwards",color:"#7C3AED",light:"#f5f3ff",border:"#7C3AED55"},
+                {label:"SPOM",desc:"Self-Paced Online Modules (NSET)",url:"https://www.icai.org/post/self-paced-online-modules-nset",color:"#059669",light:"#ecfdf5",border:"#05966955"},
+              ]},
+              { category:"📝 Practice Papers", links:[
+                {label:"Revision Test Papers",desc:"RTP — New Scheme (Final)",url:"https://boslive.icai.org/education_content_rtp.php?c=Final",color:"#B45309",light:"#fffbeb",border:"#B4530955"},
+                {label:"Model Test Papers",desc:"MTP (Final)",url:"https://boslive.icai.org/education_content_modelTestPapers.php?c=Final",color:"#DC2626",light:"#fef2f2",border:"#DC262655"},
+                {label:"Mock Test Papers",desc:"Mock Test Papers (Final)",url:"https://boslive.icai.org/education_content.php?p=Mock%20Test%20Papers",color:"#2563EB",light:"#eff6ff",border:"#2563EB55"},
+              ]},
+              { category:"✅ Suggested Answers", links:[
+                {label:"Suggested Answers",desc:"New Scheme — Official suggested answers",url:"https://www.icai.org/post/suggested-answer-final-course",color:"#047857",light:"#ecfdf5",border:"#04785755"},
+              ]},
+            ].map(({category,links})=>(
+              <div key={category}>
+                <div style={{fontSize:"0.62rem",fontWeight:700,color:T.muted,letterSpacing:"0.1em",textTransform:"uppercase",marginBottom:6,paddingLeft:2}}>{category}</div>
+                <div style={{display:"flex",flexDirection:"column",gap:6}}>
+                  {links.map(({label,desc,url,color,light,border})=>(
+                    <a key={label} href={url} target="_blank" rel="noopener noreferrer"
+                      style={{display:"flex",alignItems:"center",gap:12,background:T.card,border:`1.5px solid ${T.border}`,borderRadius:12,padding:"11px 14px",textDecoration:"none",boxShadow:`0 1px 3px ${dm?"rgba(0,0,0,0.2)":"rgba(0,0,0,0.04)"}`,transition:"all 0.18s ease"}}>
+                      <div style={{width:36,height:36,borderRadius:9,flexShrink:0,background:dm?color+"22":light,border:`1.5px solid ${border}`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:"1rem"}}>🔗</div>
+                      <div style={{flex:1,minWidth:0}}>
+                        <div style={{fontSize:"0.78rem",fontWeight:600,color,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{label}</div>
+                        <div style={{fontSize:"0.63rem",color:T.muted,marginTop:1,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{desc}</div>
+                      </div>
+                      <span style={{color:T.muted,fontSize:"0.75rem",flexShrink:0}}>↗</span>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {editingName&&<EditNameModal/>}
+      {logoutConfirm&&<LogoutModal/>}
+      {showTutorial&&<TutorialOverlay onClose={()=>setShowTutorial(false)} username={user.username}/>}
+    </div>
+  );
+
+  // ─────────────── SUBJECT VIEW ───────────────
+  const subIds=subject.sets?subject.sets.flatMap(set=>getOrder(`${subject.id}_${set.id}`)):getOrder(subject.id);
+  const sp=getProgress(subIds);
+
+  const renderRows=(sKey,ids)=>ids.map((id,idx)=>{
+    const state=getTopic(id);
+    if(!reorderMode&&filterStatus!=="all"&&state.status!==filterStatus) return null;
+    if(!reorderMode&&filterPri!=="all"&&(state.priority||"medium")!==filterPri) return null;
+    if(!reorderMode&&filterClass!=="all"){
+      const att=!!state.classAttended;
+      if(filterClass==="attended"&&!att) return null;
+      if(filterClass==="notyet"&&att) return null;
+    }
+    const s=SS[state.status],p=PS[state.priority||"medium"],isDone=state.status==="done";
+    return(
+      <div key={id} className="chapter-row" style={{borderLeftColor:reorderMode?"#d6d3d1":s.border,opacity:isDone?0.7:1}}>
+        {reorderMode&&(
+          <div style={{display:"flex",flexDirection:"column",gap:3,flexShrink:0,paddingTop:1}}>
+            {[[-1,"▲"],[1,"▼"]].map(([d,ic])=>{
+              const dis=d===-1?idx===0:idx===ids.length-1;
+              return<button key={d} onClick={()=>moveChapter(sKey,idx,d)} disabled={dis} style={{background:dis?T.page:T.btn,color:dis?T.borderBtn:T.subtle,border:"none",borderRadius:5,width:24,height:24,cursor:dis?"default":"pointer",fontSize:"0.58rem",display:"flex",alignItems:"center",justifyContent:"center"}}>{ic}</button>;
+            })}
+          </div>
+        )}
+        <div style={{flex:1,minWidth:0}}>
+          <div style={{fontSize:"0.82rem",lineHeight:1.45,fontWeight:isDone?400:500,color:isDone?T.muted:T.primary,textDecoration:isDone?"line-through":"none",marginBottom:reorderMode?0:8}}>
+            {st.chapterNames[id]||"(Untitled)"}
+          </div>
+          {!reorderMode&&(
+            <div style={{display:"flex",gap:5,flexWrap:"wrap",alignItems:"center"}}>
+              <button onClick={()=>setTopic(id,{status:STATUS_SEQ[(STATUS_SEQ.indexOf(state.status)+1)%3]})}
+                style={{background:s.bg,color:s.c,border:`1px solid ${s.border}`,borderRadius:20,padding:"3px 10px",fontSize:"0.66rem",fontWeight:600,cursor:"pointer",transition:"all 0.15s"}}>{s.l}</button>
+              <button onClick={()=>setTopic(id,{priority:PRI_SEQ[(PRI_SEQ.indexOf(state.priority||"medium")+1)%3]})}
+                style={{background:p.bg,color:p.c,border:`1px solid ${p.border}`,borderRadius:20,padding:"3px 10px",fontSize:"0.66rem",fontWeight:600,cursor:"pointer",transition:"all 0.15s"}}>{p.l}</button>
+              <button onClick={()=>{setNoteModal(id);setNoteText(state.note||"");}}
+                style={{background:state.note?(dm?subject.color+"22":subject.light):T.btn,color:state.note?subject.text:T.muted,border:`1px solid ${state.note?subject.color+"35":T.borderBtn}`,borderRadius:20,padding:"3px 10px",fontSize:"0.66rem",cursor:"pointer",transition:"all 0.15s"}}>
+                {state.note?"📝 Note":"+ Note"}</button>
+              <button onClick={()=>setTopic(id,{classAttended:!state.classAttended})}
+                style={{background:state.classAttended?(dm?"rgba(16,185,129,0.18)":"#ecfdf5"):T.btn,color:state.classAttended?"#047857":T.muted,border:`1px solid ${state.classAttended?(dm?"rgba(16,185,129,0.4)":"#a7f3d0"):T.borderBtn}`,borderRadius:20,padding:"3px 10px",fontSize:"0.66rem",cursor:"pointer",transition:"all 0.15s",fontWeight:state.classAttended?600:400}}>
+                {state.classAttended?"🎓 Class ✓":"🎓 Class"}</button>
+              <div style={{display:"flex",gap:4,marginLeft:1}}>
+                {["r1","r2","r3"].map((rk,ri)=>{
+                  const on=!!state[rk],t=RTOGGLE[ri];
+                  return(
+                    <button key={rk} onClick={()=>{
+                      const newOn=!on,patch={[rk]:newOn};
+                      if(newOn){if(rk==="r3")patch.status="done";else if(state.status==="pending")patch.status="inprogress";}
+                      else if(rk==="r3")patch.status=(state.r1||state.r2)?"inprogress":"pending";
+                      setTopic(id,patch);
+                    }}
+                      style={{background:on?t.onBg:T.btn,color:on?t.on:dm?"#3d3a37":"#c4bdb7",border:`1.5px solid ${on?t.onBorder:T.borderBtn}`,borderRadius:7,padding:"3px 8px",fontSize:"0.63rem",fontWeight:700,cursor:"pointer",letterSpacing:"0.04em",transition:"all 0.17s",boxShadow:on?`0 1px 4px ${t.onBorder}`:"none"}}>
+                      {on?"✓ ":""}R{ri+1}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+          {!reorderMode&&state.note&&(
+            <div style={{marginTop:7,background:T.card2,border:`1px solid ${T.border}`,borderRadius:8,padding:"6px 10px",fontSize:"0.71rem",color:T.subtle,lineHeight:1.5}}>{state.note}</div>
+          )}
+        </div>
+        {reorderMode&&<button onClick={()=>delChapter(sKey,id)} style={{background:"#fef2f2",color:"#b91c1c",border:"1px solid #fecaca",borderRadius:7,padding:"4px 9px",fontSize:"0.7rem",cursor:"pointer",flexShrink:0,alignSelf:"center",fontWeight:600}}>✕</button>}
+      </div>
+    );
+  });
+
+  const renderAdd=sKey=>(
+    <div style={{display:"flex",gap:8,marginTop:6,marginBottom:10}}>
+      <input value={addInputs[sKey]||""} onChange={e=>setAddInputs(a=>({...a,[sKey]:e.target.value}))} onKeyDown={e=>e.key==="Enter"&&addChapter(sKey)} placeholder="Add a topic or chapter…"
+        style={{flex:1,background:T.input,border:`1.5px dashed ${T.borderDashed}`,borderRadius:10,padding:"9px 13px",color:T.primary,fontSize:"0.79rem",outline:"none"}}/>
+      <button onClick={()=>addChapter(sKey)} style={{background:subject.color,color:"#fff",border:"none",borderRadius:10,padding:"9px 16px",fontSize:"0.78rem",cursor:"pointer",fontWeight:700,whiteSpace:"nowrap",boxShadow:`0 2px 8px ${subject.color}45`}}>+ Add</button>
+    </div>
+  );
+
+  return (
+    <div style={{minHeight:"100vh",background:T.page,transition:"background 0.25s"}}>
+      <div style={{background:T.header,borderBottom:`1.5px solid ${T.border}`,padding:"12px 16px",position:"sticky",top:0,zIndex:10,boxShadow:`0 2px 10px ${dm?"rgba(0,0,0,0.3)":"rgba(0,0,0,0.05)"}`,transition:"background 0.25s,border-color 0.25s"}}>
+        <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:9}}>
+          <button onClick={()=>{setView("dashboard");setNoteModal(null);}} style={{background:T.btn,border:`1.5px solid ${T.borderBtn}`,color:T.secondary,cursor:"pointer",borderRadius:8,padding:"4px 11px",fontSize:"0.74rem",fontWeight:500}}>← Back</button>
+          <span style={{background:dm?subject.color+"22":subject.light,color:subject.text,borderRadius:7,padding:"3px 9px",fontSize:"0.65rem",fontWeight:700,border:`1px solid ${subject.color}${dm?"44":"28"}`}}>{subject.short}</span>
+          <div style={{marginLeft:"auto",display:"flex",gap:6,alignItems:"center"}}>
+            {saving&&<span style={{fontSize:"0.6rem",color:"#b45309",animation:"pulse 1s ease infinite"}}>Saving…</span>}
+            <DarkToggle/>
+            <button className="tut-help-btn" onClick={()=>setShowTutorial(true)}>❓</button>
+            <button onClick={()=>{setReorderMode(r=>!r);setFilter("all");setFilterPri("all");setFilterClass("all");}} style={{background:reorderMode?subject.color:T.btn,color:reorderMode?"#fff":T.secondary,border:reorderMode?"none":`1.5px solid ${T.borderBtn}`,borderRadius:8,padding:"5px 14px",fontSize:"0.72rem",cursor:"pointer",fontWeight:600}}>{reorderMode?"✓ Done":"⇅ Reorder"}</button>
+          </div>
+        </div>
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"baseline",marginBottom:8}}>
+          <div style={{fontFamily:"'Playfair Display',serif",fontSize:"0.94rem",fontWeight:700,color:T.primary}}>{subject.name}</div>
+          <div style={{fontSize:"0.65rem",color:T.muted}}>Hi {user.name} 👋</div>
+        </div>
+        <ProgBar pct={sp.pct} color={subject.color} h={5}/>
+        <div style={{display:"flex",justifyContent:"space-between",fontSize:"0.65rem",color:T.muted,marginTop:4}}>
+          <span>{sp.done}/{sp.total} topics done · <span style={{color:"#047857",fontWeight:500}}>{subIds.filter(id=>getTopic(id).classAttended).length}🎓 classes</span></span>
+          <span style={{color:subject.text,fontWeight:600}}>{sp.pct}% complete</span>
+        </div>
+      </div>
+
+      {/* Filter bar */}
+      {!reorderMode&&(
+        <div style={{background:T.page,borderBottom:`1px solid ${T.border}`,padding:"8px 16px",transition:"background 0.25s,border-color 0.25s"}}>
+          <div style={{display:"flex",gap:5,overflowX:"auto",marginBottom:6,paddingBottom:2}}>
+            <span style={{fontSize:"0.6rem",color:T.muted,fontWeight:600,letterSpacing:"0.08em",textTransform:"uppercase",alignSelf:"center",flexShrink:0,paddingRight:2}}>Status</span>
+            {[["all","All"],["pending","○ Pending"],["inprogress","⟳ Active"],["done","✓ Done"]].map(([f,l])=>(
+              <button key={f} onClick={()=>setFilter(f)} style={{background:filterStatus===f?subject.color:T.card,color:filterStatus===f?"#fff":T.subtle,border:filterStatus===f?"none":`1.5px solid ${T.borderBtn}`,borderRadius:20,padding:"4px 12px",fontSize:"0.68rem",cursor:"pointer",whiteSpace:"nowrap",fontWeight:filterStatus===f?600:400,boxShadow:filterStatus===f?`0 2px 6px ${subject.color}45`:"none",flexShrink:0,transition:"all 0.15s"}}>{l}</button>
+            ))}
+          </div>
+          <div style={{display:"flex",gap:5,overflowX:"auto",paddingBottom:2}}>
+            <span style={{fontSize:"0.6rem",color:T.muted,fontWeight:600,letterSpacing:"0.08em",textTransform:"uppercase",alignSelf:"center",flexShrink:0,paddingRight:2}}>Priority</span>
+            {[["all","All",T.subtle,T.card,T.borderBtn],["high","🔴 High","#b91c1c","#fef2f2","#fecaca"],["medium","🟡 Med","#92400e","#fffbeb","#fde68a"],["low","🔵 Low","#1d4ed8","#eff6ff","#bfdbfe"]].map(([f,l,tc,bg,bd])=>{
+              const active=filterPri===f;
+              return<button key={f} onClick={()=>setFilterPri(f)} style={{background:active?tc:bg,color:active?"#fff":tc,border:`1.5px solid ${active?tc:bd}`,borderRadius:20,padding:"4px 12px",fontSize:"0.68rem",cursor:"pointer",whiteSpace:"nowrap",fontWeight:active?700:500,boxShadow:active?`0 2px 6px ${tc}55`:"none",flexShrink:0,transition:"all 0.15s"}}>{l}</button>;
+            })}
+          </div>
+          <div style={{display:"flex",gap:5,overflowX:"auto",paddingBottom:2,marginTop:6}}>
+            <span style={{fontSize:"0.6rem",color:T.muted,fontWeight:600,letterSpacing:"0.08em",textTransform:"uppercase",alignSelf:"center",flexShrink:0,paddingRight:2}}>Classes</span>
+            {[["all","All",T.subtle,T.card,T.borderBtn],["attended","🎓 Attended","#047857","#ecfdf5","#a7f3d0"],["notyet","⏳ Not Yet","#b45309","#fffbeb","#fde68a"]].map(([f,l,tc,bg,bd])=>{
+              const active=filterClass===f;
+              return<button key={f} onClick={()=>setFilterClass(f)} style={{background:active?tc:bg,color:active?"#fff":tc,border:`1.5px solid ${active?tc:bd}`,borderRadius:20,padding:"4px 12px",fontSize:"0.68rem",cursor:"pointer",whiteSpace:"nowrap",fontWeight:active?700:500,boxShadow:active?`0 2px 6px ${tc}55`:"none",flexShrink:0,transition:"all 0.15s"}}>{l}</button>;
+            })}
+          </div>
+        </div>
+      )}
+      {reorderMode&&<div style={{background:"#fffbeb",padding:"8px 16px",fontSize:"0.71rem",color:"#92400e",borderBottom:"1px solid #fde68a",fontWeight:500}}>▲▼ to reorder · ✕ to remove · type below to add new topics</div>}
+
+      <div style={{padding:"14px 16px 50px"}}>
+        {subject.sets
+          ?subject.sets.map(set=>{
+            const sKey=`${subject.id}_${set.id}`;
+            return(
+              <div key={set.id} style={{marginBottom:28}}>
+                <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:12}}>
+                  <div style={{fontFamily:"'Playfair Display',serif",fontSize:"0.9rem",fontWeight:700,color:subject.text}}>{set.name}<span style={{fontFamily:"'DM Sans',sans-serif",fontWeight:500,fontSize:"0.63rem",color:T.muted,marginLeft:8}}>🎓 {getOrder(sKey).filter(id=>getTopic(id).classAttended).length}/{getOrder(sKey).length}</span></div>
+                  <span style={{background:dm?subject.color+"22":subject.light,color:subject.text,border:`1px solid ${subject.color}28`,borderRadius:20,padding:"2px 10px",fontSize:"0.63rem",fontWeight:600}}>⏱ {set.timeWindow}</span>
+                </div>
+                {renderRows(sKey,getOrder(sKey))}
+                {renderAdd(sKey)}
+              </div>
+            );
+          })
+          :<>{renderRows(subject.id,getOrder(subject.id))}{renderAdd(subject.id)}</>
+        }
+      </div>
+
+      {editingName&&<EditNameModal/>}
+      {logoutConfirm&&<LogoutModal/>}
+      {showTutorial&&<TutorialOverlay onClose={()=>setShowTutorial(false)} username={user.username}/>}
+
+      {noteModal&&(
+        <div className="modal-bg">
+          <div style={{background:T.card,borderRadius:18,padding:22,width:"100%",maxWidth:400,border:`1.5px solid ${T.border}`,boxShadow:`0 24px 60px ${dm?"rgba(0,0,0,0.5)":"rgba(0,0,0,0.12)"}`,transition:"background 0.25s,border-color 0.25s"}}>
+            <div style={{fontFamily:"'Playfair Display',serif",fontWeight:700,fontSize:"1rem",color:T.primary,marginBottom:4}}>Revision Notes</div>
+            <div style={{fontSize:"0.74rem",color:T.muted,marginBottom:14,lineHeight:1.4,borderBottom:`1px solid ${T.border}`,paddingBottom:11}}>{st.chapterNames[noteModal]}</div>
+            <textarea value={noteText} onChange={e=>setNoteText(e.target.value)} placeholder="Notes, mnemonics, key points, case laws…" style={{width:"100%",minHeight:130,background:T.input,border:`1.5px solid ${T.border}`,borderRadius:10,padding:11,color:T.primary,fontSize:"0.83rem",resize:"vertical",boxSizing:"border-box",outline:"none",lineHeight:1.6}}/>
+            <div style={{display:"flex",gap:8,marginTop:12}}>
+              <button onClick={()=>{setTopic(noteModal,{note:noteText});setNoteModal(null);}} style={{flex:1,background:subject.color,color:"#fff",border:"none",borderRadius:10,padding:11,cursor:"pointer",fontWeight:700,fontSize:"0.85rem",boxShadow:`0 2px 8px ${subject.color}45`}}>Save Note</button>
+              <button onClick={()=>setNoteModal(null)} style={{flex:1,background:T.btn,color:T.secondary,border:`1.5px solid ${T.borderBtn}`,borderRadius:10,padding:11,cursor:"pointer",fontSize:"0.85rem",fontWeight:500}}>Cancel</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────
+// ROOT
+// ─────────────────────────────────────────────────────────
+function Root() {
+  const [authState,setAuthState]=useState("checking");
+  const [currentUser,setCurrentUser]=useState(null);
+  const [darkMode,setDarkMode]=useState(()=>{ try{return localStorage.getItem('cafinal_dark')==='true';}catch(e){return false;} });
+  const toggleDark=()=>setDarkMode(d=>!d);
+
+  useEffect(()=>{
+    document.documentElement.setAttribute('data-theme',darkMode?'dark':'light');
+    try{localStorage.setItem('cafinal_dark',darkMode);}catch(e){}
+  },[darkMode]);
+
+  useEffect(()=>{
+    const unsub=onAuthChange(user=>{
+      if(user){ setCurrentUser(user); sessionSet(user); setAuthState("app"); }
+      else { setCurrentUser(null); setAuthState("auth"); }
+    });
+    return ()=>{ if(typeof unsub==="function") unsub(); };
+  },[]);
+
+  const handleLogin=user=>{ setCurrentUser(user); setAuthState("app"); };
+  const handleLogout=()=>{ setCurrentUser(null); setAuthState("auth"); };
+  const T=getT(darkMode);
+
+  if(authState==="checking") return(
+    <ThemeContext.Provider value={{darkMode,toggleDark}}>
+      <div style={{display:"flex",alignItems:"center",justifyContent:"center",height:"100vh",background:T.page,flexDirection:"column",gap:12,transition:"background 0.25s"}}>
+        <div style={{fontFamily:"'Playfair Display',serif",fontSize:"1.5rem"}}>📚</div>
+        <div className="spinner spinner-amber" style={{width:24,height:24}}/>
+        <div style={{color:T.muted,fontSize:"0.78rem"}}>Loading…</div>
+      </div>
+    </ThemeContext.Provider>
+  );
+
+  return(
+    <ThemeContext.Provider value={{darkMode,toggleDark}}>
+      {authState==="auth"
+        ?<AuthScreen onLogin={handleLogin}/>
+        :<TrackerApp user={currentUser} onLogout={handleLogout}/>
+      }
+    </ThemeContext.Provider>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(React.createElement(Root));
+</script>
+</body>
+</html>
